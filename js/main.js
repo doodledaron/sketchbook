@@ -5,6 +5,7 @@ import { TABS, PAGES, PHOTOS, LINKS, FACTS } from './content.js';
 import { createPages, mountFallback } from './pages.js';
 import { createCutout } from './cutout.js';
 import { GFX } from './quality.js';
+import { loadStats } from './stats.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -17,9 +18,9 @@ const BASE = 'assets/';
 function webgl() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
 
 async function start() {
-  if (!webgl() || Q.has('plain')) return fallback();
+  if (!webgl() || Q.has('plain')) { await loadStats(); return fallback(); }
   root.dataset.gfx = GFX.tier;
-  const [{ createBook }, { createPolaroids, photoFiles }, { createNote }] = await Promise.all([import('./book.js'), import('./polaroids.js'), import('./note.js')]);
+  const [{ createBook }, { createPolaroids, photoFiles }, { createNote }] = await Promise.all([import('./book.js'), import('./polaroids.js'), import('./note.js'), loadStats()]);
   // start every download the first spread needs side by side
   fetchMaps(BASE); for (const p of PHOTOS) if (p.page < 2) photoFiles(BASE + 'photos/', p.id);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -104,7 +105,7 @@ async function start() {
     if (!holding) return; const p = PHOTOS.find(q => q.id === id), cap = $('holding-caption'), a = $('holding-link');
     holding.hidden = !p; root.classList.toggle('is-holding', !!p); if (!p) return;
     if (cap) cap.textContent = p.cap;
-    if (a) { a.hidden = !p.link; if (p.link) { a.href = LINKS[p.link]; a.textContent = 'Play it'; } }
+    if (a) { a.hidden = !p.link; if (p.link) { a.href = LINKS[p.link]; a.textContent = p.cta || 'Play it'; } }
   }
   let returnFocus = null;
   async function pick(id, viaKeys) { returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }

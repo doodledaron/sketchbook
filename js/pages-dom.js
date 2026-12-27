@@ -8,7 +8,7 @@ const esc = s => glue(String(s)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const lines = s => esc(s).replace(/\n/g, '<br>'), flat = s => esc(s.replace(/\n/g, ' '));
 const ext = (href, html, cls = '') => `<a${cls && ` class="${cls}"`} href="${esc(href)}" target="_blank" rel="noopener">${html}</a>`;
 const art = (name, alt, cls = '') => `<img class="art ${cls}" data-src="assets/art/${name}.webp" alt="${esc(alt || '')}">`;
-const photos = id => PHOTOS.filter(p => PAGES[p.page].id === id).map(p => `<figure class="print" style="--r:${p.wide.rot}deg"><img data-src="assets/photos/${p.id}-albedo.webp" alt="${esc(p.alt)}"><figcaption>${esc(p.cap)}</figcaption><button type="button" data-photo="${p.id}">Pick up: ${esc(p.cap)}</button></figure>`).join('');
+const photos = id => PHOTOS.filter(p => PAGES[p.page].id === id).map(p => `${p.cta ? '<div class="go">' : ''}<figure class="print" style="--r:${p.wide.rot}deg"><img data-src="assets/photos/${p.id}-albedo.webp" alt="${esc(p.alt)}"><figcaption>${esc(p.cap)}</figcaption><button type="button" data-photo="${p.id}">Pick up: ${esc(p.cap)}</button></figure>${p.cta ? `<p class="hand">${ext(LINKS[p.link], `${esc(p.cta)}<span class="sr">: ${esc(p.cap)}</span>`)}</p></div>` : ''}`).join('');
 const stat = (s, cls = '') => `<p class="stat ${cls}"><strong>${esc(s.n)}</strong> <span>${esc(s.t)}</span></p>`;
 const page = (id, html) => `<div class="page p-${id}" data-page="${PAGES.findIndex(p => p.id === id)}">${html}</div>`;
 
@@ -24,12 +24,12 @@ function html() {
     page('door', `<h2>${lines(P.door.title)}</h2>${P.door.hand.map(h => `<p class="hand">${esc(h)}</p>`).join('')}<div class="prints">${photos('door')}</div>`) +
     page('play', P.play.items.map((i, n) => `<div class="item"><h2>${lines(i.h)}</h2><p>${esc(i.t)}</p>${i.link ? `<p class="hand">${ext(LINKS[i.link], `${esc(i.cta)}<span class="sr">: ${flat(i.h)}</span>`)}</p>` : ''}</div>${photos('play').split(/(?=<figure)/)[n] || ''}`).join('')),
     page('stage', `<p class="zh" lang="zh-Hans">${lines(P.stage.zh)}</p>${art(P.stage.art, P.stage.alt)}`) +
-    page('story', `<h2>${lines(P.story.title)}</h2><p class="hand pink">${esc(P.story.sub)}</p>${P.story.body.split('\n\n').map(t => `<p>${esc(t)}</p>`).join('')}`),
+    page('story', `<h2>${lines(P.story.title)}</h2><p class="hand pink">${esc(P.story.sub)}</p>${P.story.body.split('\n\n').map(t => `<p>${esc(t)}</p>`).join('')}<p class="hand">${ext(LINKS[P.story.link], esc(P.story.cta))}</p>`),
     page('content', `<h2>${lines(P.content.title)}</h2>${stat(P.content.stats[0], 'pink big')}<p class="hand">${ext(LINKS[P.content.link], esc(P.content.cta))}</p>${stat(P.content.stats[1])}`) +
-    page('posts', `<p class="hand pink">${P.posts.hand.map(esc).join(' ')}</p><div class="prints">${photos('posts')}</div>`),
+    page('posts', `<p class="hand pink">${esc(P.posts.hand)}</p><div class="prints">${photos('posts')}</div>`),
     page('jams', `<h2>${lines(P.jams.title)}</h2><div class="prints">${photos('jams')}</div>`) +
     page('numbers', `${stat(P.numbers.stats[0], 'big')}${stat(P.numbers.stats[1], 'pink big')}<p class="hand">${ext(LINKS[P.numbers.link], esc(P.numbers.cta))}</p><div class="faces" role="img" aria-label="${esc(P.numbers.alt)}">${P.numbers.faces.map(n => art('face_' + n, '')).join('')}</div>`),
-    page('eyes', `${art(P.eyes.art, P.eyes.alt)}<p class="hand pink">${P.eyes.hand.map(esc).join(' ')}</p>`) +
+    page('eyes', `${art(P.eyes.art, P.eyes.alt)}<p class="hand pink">${P.eyes.hand.map(esc).join(' ')}</p><h2>${lines(P.eyes.title)}</h2><p>${esc(P.eyes.intro)}</p><ul class="offers">${P.eyes.offers.map(o => `<li><b>${esc(o.h)}</b><br>${esc(o.t)}</li>`).join('')}</ul><p class="hand">${ext(LINKS[P.eyes.link], `${esc(P.eyes.cta)}<span class="sr">: @doodledaron on Instagram</span>`)}</p>`) +
     page('facts', `<details><summary>${esc(FACTS.title)}</summary><ul>${FACTS.list.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details><h2>${lines(P.facts.title)}</h2><ul class="links">${P.facts.links.map(l => `<li>${ext(LINKS[l.link], `<b>${esc(l.t)}</b> <span class="hand pink">${esc(l.n)}</span>`)}</li>`).join('')}</ul>${art(P.facts.sign, P.facts.signAlt, 'sign')}`),
   ];
   return spreads.map((h, i) => `<section id="${TABS[i].label.toLowerCase().replace(/\W+/g, '-')}" data-spread="${i}" tabindex="0" aria-label="${esc(TABS[i].label)}">${h}</section>`).join('');

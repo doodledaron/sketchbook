@@ -92,7 +92,8 @@
 
 <script type="module">
   import { mountMirror, mountFallback } from './js/pages-dom.js';
-  mountMirror();
+  import { loadStats } from './js/stats.js';
+  loadStats().then(mountMirror);
   import('./js/main.js').catch(e => { console.error(e); mountFallback(); });
 </script>
 </body>

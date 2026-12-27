@@ -1,10 +1,10 @@
 // The compositions and the cover. T = phone page. Units: page width. All words come from content.js.
 import { COLORS as C, FONTS as F, PAGES, LINKS } from './content.js';
-const GLUE = ['Kling 2.0', '46 cards', 'Top 20', '22 seconds', 'A 3D', 'I showed', 'I advise', 'I spoke', '2 hours', '203 messages', 'Apps Script'];
+const GLUE = ['Kling 2.0', '46 a month', 'Top 20', '22 seconds', 'A 3D', 'I showed', 'I advise', 'I spoke', '2 hours', 'Apps Script'];
 export const glue = s => GLUE.reduce((t, g) => t.replace(g, g.replace(' ', '\u00a0')), s);
 const P = Object.fromEntries(PAGES.map(p => [p.id, p]));
 
-export const ART = { flower: ['flower_blue'], stage: ['daron'], eyes: ['eyebig_blue', 'chain_blue'], facts: ['stay_blue'], numbers: ['mohawk', 'curly', 'shaggy', 'horns', 'mane', 'crown'].map(n => 'face_' + n), jams: ['eyepen_blue'], cover: ['eyepen_blue'] };
+export const ART = { flower: ['flower_blue'], stage: ['daron'], eyes: ['eyebig_blue'], facts: ['stay_blue'], numbers: ['mohawk', 'curly', 'shaggy', 'horns', 'mane', 'crown'].map(n => 'face_' + n), jams: ['eyepen_blue'], cover: ['eyepen_blue'] };
 const mark = (k, q, phrase, t = .0065) => { for (const m of k.find(q, phrase)) k.underline(m.x, m.y + m.size * .25, m.w, t, { color: C.pink }); };
 
 export const PAINT = {
@@ -78,7 +78,7 @@ export const PAINT = {
       mark(k, k.para(glue(a.t), x, .764, .8, .039, { weight: 700, lh: 1.28, balance: true }), '22\u00a0seconds.');
       k.head(b.n, x - .008, 1.035, .22, { color: C.pink, track: -.065 });
       k.para(glue(b.t), .5, .922, .4, .037, { weight: 700, lh: 1.28 });
-      k.para(p.note, x, 1.112, .835, .0275, { lh: 1.42 });
+      k.para(p.note, x, 1.112, .835, .029, { lh: 1.42 });
     }
   },
 
@@ -134,13 +134,14 @@ export const PAINT = {
     L.forEach((l, i) => { const yy = y + i * s * 1.12; k.plate(g => { k.font(400, F.zh); g.fillStyle = C.blue; k.glyphs(l, .055, yy, s, 0); }); k.note(.055, yy - s * .85, s * l.length, s, l); });
   },
 
-  story(k, T) {
-    const p = P.story, x = .11, S = T ? .055 : .0415, o = { lh: T ? 1.42 : 1.46, gap: .8 };
+  story(k, T, art, hot) {
+    const p = P.story, x = .11, S = T ? .052 : .0415, o = { lh: T ? 1.4 : 1.46, gap: .8 };
     k.head(p.title, x - .008, T ? .225 : .212, .215, { lead: .87, miss: .005 });
     k.hand([p.sub], x + .008, T ? .57 : .535, T ? .095 : .08, { tilt: -2.5, color: C.pinkInk });
-    const [one, two] = glue(p.body).split('\n\n'), q = k.para(one, x, T ? .74 : .655, .82, S, o), r = k.para(two, x, q.bottom + S * 2.3, .82, S, o);
+    const [one, two] = glue(p.body).split('\n\n'), q = k.para(one, x, T ? .715 : .655, T ? .84 : .82, S, o), r = k.para(two, x, q.bottom + S * 2.3, .82, S, o);
     mark(k, q, 'won gold in four times', .0055);
     const n = k.find(r, '50+')[0]; if (n) k.ring(n.x - .009, n.y - S * .98, n.w + .016, S * 1.38, .0038, { color: C.pink });
+    k.link(p.cta, LINKS[p.link], `${p.cta} on LinkedIn`, x + .006, r.bottom + (T ? .11 : .1), T ? .088 : .078, { hot: hot === 0, tilt: -2.5 });
   },
 
   content(k, T, art, hot) { // the follower count is the picture
@@ -154,7 +155,7 @@ export const PAINT = {
   },
 
   posts(k, T) {
-    k.hand(P.posts.hand, T ? .72 : .69, T ? .2 : .17, T ? .1 : .086, { tilt: -4, color: C.pinkInk });
+    k.hand(k.handLines(P.posts.hand, .066, T ? .27 : .36), T ? .695 : .625, T ? .15 : .14, .066, { tilt: -4, color: C.pinkInk });
   },
 
   jams(k, T, art) {
@@ -172,10 +173,14 @@ export const PAINT = {
     for (const [n, [x, yy, w, rot]] of Object.entries(spots)) k.art(art['face_' + n], x, yy, w, { rot });
   },
 
-  eyes(k, T, art) {
-    k.art(art.eyebig_blue, T ? -.13 : -.11, T ? .03 : -.035, T ? 1.04 : .92, { cut: [.8, 0, .2, .012] });
-    k.art(art.chain_blue, .06, T ? .86 : .66, T ? .46 : .37, { rot: 5 });
-    k.hand(P.eyes.hand, T ? .46 : .49, T ? 1.4 : 1.125, T ? .088 : .078, { tilt: -4, color: C.pinkInk, step: .03 });
+  eyes(k, T, art, hot) { // the eye looks down at what's on offer
+    const p = P.eyes, x = .075, S = T ? .043 : .034, h = T ? .053 : .044;
+    k.art(art.eyebig_blue, T ? -.1 : -.085, T ? -.03 : -.05, T ? .5 : .47, { cut: [.8, 0, .2, .012] });
+    k.hand(p.hand, T ? .5 : .5, T ? .16 : .13, T ? .083 : .075, { tilt: -4, color: C.pinkInk, step: .03 });
+    k.link(p.cta, LINKS[p.link], 'Message @doodledaron on Instagram', T ? .57 : .58, T ? .42 : .37, T ? .11 : .095, { hot: hot === 0, tilt: -3 });
+    k.head(p.title, x - .008, T ? .67 : .575, T ? .14 : .13, { lead: .9, miss: .005, track: -.055 });
+    let y = k.para(p.intro, x, T ? .895 : .785, T ? .86 : .82, S, { lh: 1.35 }).bottom + (T ? .085 : .07);
+    for (const o of p.offers) { const q = k.para(o.h, x, y, .86, h, { weight: 900, color: C.blue, track: -.03 }), r = k.para(o.t, x, q.bottom + S * 1.25, .88, S, { lh: 1.28 }); y = r.bottom + (T ? .074 : .064); }
   },
 
   facts(k, T, art, hot) {

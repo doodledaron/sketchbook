@@ -90,6 +90,12 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
 .is-plain .print .gone + figcaption { position: static; }
 .is-plain .prints { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .is-plain .prints .print { width: min(320px, calc(50% - 12px)); }
+.is-plain .prints .go { width: min(320px, calc(50% - 12px)); }
+.is-plain .prints .go .print { width: 100%; margin-left: 0; }
+.is-plain .go .hand { text-align: center; margin: .6em 0 0; }
+.is-plain .offers { list-style: none; padding: 0; }
+.is-plain .offers li { margin: 0 0 .9em; }
+.is-plain .offers b { color: var(--blue); font-size: 1.2em; }
 .is-plain .p-hello .print { margin-left: auto; width: min(260px, 60vw); }
 .is-plain .p-flower .art { --out: calc(max(0px, 50vw - 660px) + clamp(20px, 5vw, 72px)); margin-left: calc(var(--out) * -1); width: calc(100% + var(--out) + 5%); max-width: none; -webkit-mask: linear-gradient(90deg, #000 88%, #0000 99%); mask: linear-gradient(90deg, #000 88%, #0000 99%); }
 .is-plain .p-about { align-self: center; }
@@ -124,6 +130,8 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
 .is-plain .sign { width: 220px; margin-top: 1.5em; }
 @media (max-width: 760px) {
   .is-plain .prints .print, .is-plain #community .print { width: min(300px, 76vw); }
+  .is-plain .prints .go { width: min(300px, 76vw); }
+  .is-plain .prints .go .print { width: 100%; }
   .is-plain .prints .print:nth-child(even) { margin-left: auto; }
   .is-plain section, .is-plain #community { grid-template-columns: minmax(0, 1fr); }
   .is-plain #hello .p-hello { order: -1; }

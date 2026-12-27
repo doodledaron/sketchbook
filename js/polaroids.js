@@ -507,7 +507,10 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
   let held = null, hover = null, spread = book.spread ?? 0, nx = 0, ny = 0; let moving = false; const waits = [], arrived = new Map(), later = [];
   PHOTOS.forEach((d, i) => { let r; const p = new Promise(q => { r = q; }); arrived.set(d.id, { p, r }); if (first !== undefined && d.page >> 1 !== first) later.push([d, i]); });
   for (const [i, d] of PHOTOS.entries()) if (first === undefined || d.page >> 1 === first) photoFiles(P, d.id);
-  const playing = () => { for (const c of clips) c.set(!reducedMotion && !document.hidden && (held === c.p.id || (c.p.page >> 1) === spread)); };
+  // Starting a clip costs a phone a few frames, so they wait for the page to land and then start one by one.
+  let startT = 0; const wanted = c => !reducedMotion && !document.hidden && (held === c.p.id || (c.p.page >> 1) === spread);
+  const startNext = () => { startT = 0; const c = clips.find(q => !q.want && !q.fail && wanted(q)); if (!c) return; if (!book.flipping) c.set(true); if (book.flipping || clips.some(q => !q.want && !q.fail && wanted(q))) startT = setTimeout(startNext, 180); };
+  const playing = () => { for (const c of clips) if (!wanted(c)) c.set(false); else if (held === c.p.id) c.set(true); startT ||= setTimeout(startNext, 60); };
   document.addEventListener('visibilitychange', playing);
   for (const [i, d] of PHOTOS.entries()) if (first === undefined || d.page >> 1 === first) await make(d, i);
   playing();
@@ -548,7 +551,7 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
     putDown() { const p = byId.get(held); held = null; if (!p) return Promise.resolve(); release(p); playing(); return settled(p); },
     onPointer(x, y) { nx = clamp(x, -1, 1); ny = clamp(y, -1, 1); aim(); },
     spreadChanged(s) { spread = s; playing(); },
-    dispose() { document.removeEventListener('visibilitychange', playing); for (const c of clips) c.dispose(); for (const p of prints) { p.dispose(); for (const t of [p.tex.albedo, p.tex.normal, p.tex.rough]) t?.dispose(); } for (const t of tapes) { t.map?.dispose(); t.normal?.dispose(); } backMat.map?.dispose(); backMat.dispose(); clear.dispose(); }
+    dispose() { clearTimeout(startT); document.removeEventListener('visibilitychange', playing); for (const c of clips) c.dispose(); for (const p of prints) { p.dispose(); for (const t of [p.tex.albedo, p.tex.normal, p.tex.rough]) t?.dispose(); } for (const t of tapes) { t.map?.dispose(); t.normal?.dispose(); } backMat.map?.dispose(); backMat.dispose(); clear.dispose(); }
   };
   return api;
 }
