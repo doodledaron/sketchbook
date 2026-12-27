@@ -3,6 +3,7 @@ import { PAGES, FONTS as F } from './content.js';
 import { Ink } from './pages-ink.js';
 import { getImage } from './load.js';
 import { PAINT, ART } from './pages-paint.js';
+export { tapPhoto } from './pages-paint.js';
 export { mountMirror, mountFallback } from './pages-dom.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));

@@ -5,10 +5,10 @@ import { STICKER, COLORS, FONTS } from './content.js';
 import { GFX } from './quality.js';
 import { EPS, PagePatch, Spring, clamp, fontsReady, gridIndex, normals, photoMaterial, smooth, texFrom } from './polaroids.js';
 
-const A = .70, NX = 81, NY = 57, RIM = '#FFFBF2', PAD = 1.3, R0 = .026;          // height / width, grid
+const NX = 81, NY = 57, RIM = '#FFFBF2', PAD = 1.3, R0 = .026;          // height / width, grid
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-function draw(W) {
+function draw(W, A) {
   const H = Math.round(W * A), c = canvas(W, H), g = c.getContext('2d'), [a, b] = STICKER.text, f = s => `900 ${s}px "${FONTS.sans}"`;
   g.textBaseline = 'alphabetic'; g.lineJoin = g.lineCap = 'round'; if ('letterSpacing' in g) g.letterSpacing = `${-W * .008}px`;
   g.font = f(100); const s2 = 100 * W * .665 / g.measureText(b).width, s1 = s2 * 1.34, x2 = W * .15, y2 = H * .755, x1 = W * .155, y1 = y2 - s2 * .98;
@@ -23,6 +23,17 @@ function draw(W) {
   g.fillStyle = RIM; g.beginPath(); g.arc(ex - r * .08, ey - r * .2, r * .2, 0, 7); g.fill(); g.beginPath(); g.arc(ex + r * .36, ey + r * .3, r * .09, 0, 7); g.fill();
   return c;
 }
+// the round seal on the first page: wavy edge, a little polaroid, three lines
+function drawSeal(W, A, def) {
+  const H = Math.round(W * A), c = canvas(W, H), g = c.getContext('2d'), [t1, t2, t3] = def.text, x = W / 2; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const spaced = v => { if ('letterSpacing' in g) g.letterSpacing = `${v}px`; };
+  const line = (font, t, w, y) => { g.font = font(100); g.font = font(100 * W * w / g.measureText(t).width); g.fillText(t, x, H * y); }, sans = s => `900 ${s}px "${FONTS.sans}"`, hand = s => `400 ${s}px "${FONTS.hand}"`;
+  const seal = (r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 240; i++) { const a = i / 240 * 6.2832, q = W * r * (1 + .028 * Math.cos(a * 16)); g.lineTo(x + Math.cos(a) * q, H / 2 + Math.sin(a) * q); } g.closePath(); g.fill(); };
+  seal(.465, RIM); seal(.425, COLORS.pink);
+  const p = W * .15; g.save(); g.translate(x, H * .25); g.rotate(-.12); g.lineWidth = p * .09; g.strokeStyle = COLORS.blue; g.fillStyle = RIM; g.beginPath(); g.rect(-p / 2, -p * .58, p, p * 1.16); g.fill(); g.stroke(); g.fillStyle = COLORS.pink; g.fillRect(-p * .34, -p * .42, p * .68, p * .62); g.restore();
+  g.fillStyle = RIM; spaced(-W * .005); line(sans, t1, .36, .5); line(sans, t2, .56, .665); spaced(0); line(hand, t3, .46, .8);
+  return c;
+}
 function blur(src, w, h, r) { // three box passes; canvas filters are missing on iPhones
   let a = src, b = new Float32Array(w * h);
   for (let pass = 0; pass < 6; pass++) { const hz = pass % 2 === 0, n = hz ? w : h, m = hz ? h : w, st = hz ? 1 : w, ln = hz ? w : 1;
@@ -31,7 +42,7 @@ function blur(src, w, h, r) { // three box passes; canvas filters are missing on
     a = a === src ? b : a; if (pass === 0) b = new Float32Array(w * h); else { const t = b; if (a !== t) { b = a; a = t; } } }
   return a;
 }
-function maps(art) {
+function maps(art, A) {
   const w = 512, h = Math.round(w * A), c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(art, 0, 0, w, h);
   const px = g.getImageData(0, 0, w, h).data, al = new Float32Array(w * h); for (let i = 0; i < al.length; i++) al[i] = px[i * 4 + 3] / 255;
   const t = blur(al.slice(), w, h, 2), s1 = blur(al.slice(), w, h, 3), s2 = blur(al.slice(), w, h, 9), hgt = new Float32Array(w * h);
@@ -45,14 +56,15 @@ function maps(art) {
   const n = canvas(w, h), s = canvas(w, h); n.getContext('2d').putImageData(N, 0, 0); s.getContext('2d').putImageData(S, 0, 0); return { n, s, al, w, h };
 }
 
-export async function createSticker({ scene, renderer, book, layout = 'wide', reducedMotion = false, calm }) {
+export async function createSticker({ scene, renderer, book, layout = 'wide', reducedMotion = false, calm, def = STICKER }) {
+  const A = def.a || .70;
   await fontsReady(); await calm?.();
-  const L = STICKER[layout] || STICKER.wide, w = L.w, hw = w / 2, hh = w * A / 2, n = NX * NY, aniso = Math.min(GFX.aniso, renderer.capabilities.getMaxAnisotropy());
-  const art = draw(GFX.tier === 'light' ? 768 : 1024), M = maps(art), ro = canvas(4, 4), rg = ro.getContext('2d'); rg.fillStyle = 'rgb(0,98,0)'; rg.fillRect(0, 0, 4, 4); await calm?.();
+  const L = def[layout] || def.wide, w = L.w, hw = w / 2, hh = w * A / 2, n = NX * NY, aniso = Math.min(GFX.aniso, renderer.capabilities.getMaxAnisotropy());
+  const art = (def.seal ? drawSeal : draw)(GFX.tier === 'light' ? 768 : 1024, A, def), M = maps(art, A), ro = canvas(4, 4), rg = ro.getContext('2d'); rg.fillStyle = 'rgb(0,98,0)'; rg.fillRect(0, 0, 4, 4); await calm?.();
   const tex = { albedo: texFrom(art, { srgb: true, aniso }), normal: texFrom(M.n, { aniso }), rough: texFrom(ro, { aniso: 1 }) }, shade = texFrom(M.s, { aniso: 2 });
   for (const t of [tex.albedo, tex.normal, tex.rough, shade]) renderer.initTexture(t);
 
-  const patch = new PagePatch(book, STICKER.page, L.x, L.y, L.rot, hw * 1.4, hh * 1.4), xy = new Float32Array(n * 2), uv = new Float32Array(n * 2), S = new Float32Array(n);
+  const patch = new PagePatch(book, def.page, L.x, L.y, L.rot, hw * 1.4, hh * 1.4), xy = new Float32Array(n * 2), uv = new Float32Array(n * 2), S = new Float32Array(n);
   // the loose corner: everything past a slanted line rolls up around a small cylinder
   const pa = L.peel * Math.PI / 180, px = Math.cos(pa), py = Math.sin(pa); let far = -9;
   for (let j = 0; j < M.h; j += 3) for (let i = 0; i < M.w; i += 3) if (M.al[j * M.w + i] > .5) far = Math.max(far, (i / M.w - .5) * px + (.5 - j / M.h) * A * py);
@@ -80,13 +92,19 @@ export async function createSticker({ scene, renderer, book, layout = 'wide', re
   group.matrixAutoUpdate = false; group.visible = false; group.add(under, mesh); scene.add(group);
 
   const sxy = xy.map(v => v * PAD), bind = patch.bind(xy), sBind = patch.bind(sxy), lift = new Spring(0, 3.6, .42); let vis = false, dirty = true;
+  // the shake: a flick that dies away, as if the page had been tapped, at uneven gaps so it does not tick like a clock
+  const turn = new THREE.Matrix4(), still = def.shake && !reducedMotion ? 0 : 99; let shakes = still, gap = 1.1, age = 9, power = 0, angle = 0;
+  function shake(dt) {
+    if (shakes < 14 && (gap -= dt) < 0) { shakes++; age = 0; power = .05 + Math.random() * .02; gap = 3.2 + Math.random() * 1.8; lift.v += 3.2; }
+    if (age > 1.5) return false; age += dt; angle = age > 1.5 ? 0 : power * Math.sin(age * 25) * Math.exp(-age * 3.4) * smooth(0, .06, age); return true;
+  }
   return {
-    group,
+    group, calmDown() { shakes = 99; },
     update(dt) {
-      dt = Math.min(dt || 0, .05); const v = book.pageVisible(STICKER.page) && patch.cover() > .10;
+      dt = Math.min(dt || 0, .05); const v = book.pageVisible(def.page) && patch.cover() > .10;
       if (v !== vis) { vis = v; dirty = true; } if (!v) { const was = group.visible; group.visible = false; return was; }
       const moved = patch.update(dt, dirty); if (!reducedMotion && moved && patch.speed > .4) lift.v += clamp(patch.speed, 0, 3) * dt * 5;   // the loose corner flaps when the page turns
-      const run = lift.step(dt); group.visible = patch.frame.elements[10] > .03; if (!moved && !run && !dirty) return false; dirty = false;
+      const sh = !document.hidden && !book.flipping && shake(dt), run = lift.step(dt) || sh; group.visible = patch.frame.elements[10] > .03; if (!moved && !run && !dirty) return false; dirty = false;
       const R = patch.eval(bind), Q = patch.eval(sBind), top = L.curl * clamp(1 - lift.x, .35, 1.12), arc = R0 * top;
       for (let k = 0, i = 0; k < n; k++, i += 3) {
         let x = xy[k * 2] + R[i], y = xy[k * 2 + 1] + R[i + 1], z = 0; const q = S[k];
@@ -95,7 +113,7 @@ export async function createSticker({ scene, renderer, book, layout = 'wide', re
         sPos[i] = sxy[k * 2] + Q[i]; sPos[i + 1] = sxy[k * 2 + 1] + Q[i + 1]; sPos[i + 2] = Q[i + 2] + EPS * .45; sL[k] = (S[k] + far - L.len) * PAD - far + L.len;
       }
       normals(pos, nor, NX, NY); for (const a of [geo.attributes.position, geo.attributes.normal, sGeo.attributes.position, sGeo.attributes.aL]) a.needsUpdate = true;
-      group.matrix.copy(patch.frame); group.matrixWorldNeedsUpdate = true; return true;
+      group.matrix.copy(patch.frame); if (angle) group.matrix.multiply(turn.makeRotationZ(angle)); group.matrixWorldNeedsUpdate = true; return true;
     }
   };
 }

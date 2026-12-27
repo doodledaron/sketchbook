@@ -1,8 +1,8 @@
 // Joins the book, pages, polaroids and note. Owns camera, input and the render loop.
 import * as THREE from 'three';
 import { fetchMaps } from './book-mat.js';
-import { TABS, PAGES, PHOTOS, LINKS, FACTS } from './content.js';
-import { createPages, mountFallback } from './pages.js';
+import { TABS, PAGES, PHOTOS, LINKS, FACTS, TIP } from './content.js';
+import { createPages, mountFallback, tapPhoto } from './pages.js';
 import { createCutout } from './cutout.js';
 import { createSticker } from './sticker.js';
 import { GFX } from './quality.js';
@@ -37,7 +37,7 @@ async function start() {
   const pol = await createPolaroids({ scene, camera, renderer, book, layout, assetsBase: BASE, reducedMotion, first: 0 });
   // The magazine face and the sticker lie on the very next spread, so they are ready before the book opens.
   const none = { update: () => false }, orNone = p => p.catch(e => { console.error(e); return none; });
-  const [face, sticker] = await Promise.all([orNone(createCutout({ scene, renderer, book, layout, assetsBase: BASE, reducedMotion })), orNone(createSticker({ scene, renderer, book, layout, reducedMotion }))]);
+  const [face, sticker, tip] = await Promise.all([orNone(createCutout({ scene, renderer, book, layout, assetsBase: BASE, reducedMotion })), orNone(createSticker({ scene, renderer, book, layout, reducedMotion })), orNone(createSticker({ scene, renderer, book, layout, reducedMotion, def: TIP }))]);
   let note = { open: false, update: () => false, raycast: () => false, setHover() {}, toggle() {} };   // the real one lies on the last page and arrives later
 
   // ---------- where we are ----------
@@ -94,13 +94,12 @@ async function start() {
     pol.spreadChanged(book.spread); history.replaceState(null, '', book.spread ? '#' + (book.spread + 1) : location.pathname + location.search);
     root.dataset.spread = book.spread; tapHint(); wake();
   }
-  // Until the visitor picks up a first photo: the tip between the arrows says they can, and the photos on the page lift one after another.
-  let tapped = false, nudgeT = 0; const word = matchMedia('(hover: none)').matches ? 'tap a photo' : 'click a photo';
+  // The sticker on the first page says photos can be tapped. On every page with photos one of them also stirs a little every few seconds until a photo on the page has been picked up.
+  const pickedOn = new Set(); let nudgeT = 0;
   function tapHint() {
-    clearTimeout(nudgeT); const here = tapped || !hinted ? [] : PHOTOS.filter(p => p.page >> 1 === book.spread && (!tall || p.page % 2 === side));
-    root.classList.toggle('ask-tap', here.length > 0); if (!here.length) return; $('hint').textContent = word;
-    let n = 0; const step = () => { if (tapped || pol.held || n > 3) return; if (!book.flipping && !down) { pol.nudge(here[n++ % here.length].id); wake(); } nudgeT = setTimeout(step, n ? 1300 : 200); };
-    if (!reducedMotion) nudgeT = setTimeout(step, 900);
+    clearTimeout(nudgeT); const open = [book.spread * 2, book.spread * 2 + 1].filter(p => !tall || p % 2 === side), here = open.filter(p => tapPhoto(PAGES[p].id, tall));
+    const ids = here.filter(p => !pickedOn.has(p)).map(p => tapPhoto(PAGES[p].id, tall)); if (!ids.length || reducedMotion) return;
+    let n = 0; const step = () => { if (!pol.held && !book.flipping && !down && !document.hidden) { pol.nudge(ids[n++ % ids.length]); wake(); } if (n < 12) nudgeT = setTimeout(step, 2400); }; nudgeT = setTimeout(step, 800);
   }
   let asked = 0;   // a photo or note asked for before it arrived is dropped if the visitor has moved on
   async function go(s, wantSide) {
@@ -123,7 +122,7 @@ async function start() {
   }
   const pad = createPad();
   let returnFocus = null;
-  async function pick(id, viaKeys) { tapped = true; tapHint(); returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }
+  async function pick(id, viaKeys) { tip.calmDown?.(); pickedOn.add(PHOTOS.find(p => p.id === id)?.page); tapHint(); returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }
   async function put() { showHolding(null); wake(); returnFocus?.focus?.(); returnFocus = null; await pol.putDown(); wake(); }
   $('putback')?.addEventListener('click', put);
 
@@ -239,12 +238,12 @@ async function start() {
   function tick(now) {
     requestAnimationFrame(tick); if (document.hidden) { prevT = now; return; }
     const ms = now - prevT, dt = Math.min(.05, ms / 1000), t = now / 1000; prevT = now;
-    const a = book.update(dt, t), b = pol.update(dt, t), c = note.update(dt, t), d = moveCamera(dt), f = face.update(dt), l = sticker.update(dt);
-    const moves = book.flipping || !isOpen && root.classList.contains('is-ready') || pol.moving || c || d || f || l; if (moves) { if (now - lastMove < 100) pace(ms); lastMove = now; }
-    if (a || b || c || d || f || l) dirty = 2; sharpen(now - lastMove < 160); if (dirty > 0) { dirty--; renderer.render(scene, camera); drawn++; }
+    const a = book.update(dt, t), b = pol.update(dt, t), c = note.update(dt, t), d = moveCamera(dt), f = face.update(dt), l = sticker.update(dt), m = tip.update(dt);
+    const moves = book.flipping || !isOpen && root.classList.contains('is-ready') || pol.moving && !pol.stirring || c || d || f || l; if (moves) { if (now - lastMove < 100) pace(ms); lastMove = now; }
+    if (a || b || c || d || f || l || m) dirty = 2; sharpen(now - lastMove < 160); if (dirty > 0) { dirty--; renderer.render(scene, camera); drawn++; }
   }
   frame(); requestAnimationFrame(tick);
-  window.sketchbook = { book, pol, get note() { return note; }, pages, gfx: GFX, get movingAt() { return movingAt; }, get sharpness() { return sharpness; }, go, next, prev, pick, put, camera, renderer, scene, get side() { return side; }, get drawn() { return drawn; } };
+  window.sketchbook = { book, pol, tip, get note() { return note; }, pages, gfx: GFX, get movingAt() { return movingAt; }, get sharpness() { return sharpness; }, go, next, prev, pick, put, camera, renderer, scene, get side() { return side; }, get drawn() { return drawn; } };
 
   const want = Math.min(last, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
   // Nobody turns a page before every page and photo is in. If nothing at all arrives for 20 seconds the connection is gone, so open with what there is and keep trying.

@@ -4,7 +4,7 @@
     #stage            full-screen canvas
     #loading          blue desk with a paper page and his name; fades when <html> gets .is-ready
     #nav  #prev #next previous / next page buttons (set .disabled)
-    #hint             handwritten tip, fades when <html> gets .has-flipped; back as "tap a photo" with .ask-tap until one is picked up
+    #hint             handwritten tip, fades when <html> gets .has-flipped
     #holding          caption bar for a picked-up polaroid (toggle [hidden]; also add .is-holding to <html>)
       #holding-caption  #holding-link (toggle [hidden], set href + text)  #putback
     #mirror           the readable document, built by js/pages-dom.js from js/content.js
@@ -31,27 +31,28 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1.5 18C6 9 12 6.500 17 6.800c6 .4 10.500 4.700 13.500 10.200C26 24 21 26 15.500 25.800 9.500 25.500 5 22.500 1.500 18Z' fill='%23F7EFDF' stroke='%231D34D8' stroke-width='2.600' stroke-linejoin='round'/%3E%3Ccircle cx='16.200' cy='16.300' r='6.200' fill='%231D34D8'/%3E%3Ccircle cx='18.400' cy='14' r='1.900' fill='%23F7EFDF'/%3E%3C/svg%3E">
 <link rel="preload" href="./assets/fonts/DMSans-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="./assets/fonts/NanumPenScript-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./css/site.css">
-<!-- The import map has to come before anything that loads a module. After it, browsers ignore the map on a reload and the site never starts. -->
-<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js" } }</script>
-<link rel="modulepreload" href="./js/vendor/three.module.js">
-<link rel="modulepreload" href="./js/vendor/three.core.js">
-<link rel="modulepreload" href="./js/main.js">
-<link rel="modulepreload" href="./js/content.js">
-<link rel="modulepreload" href="./js/quality.js">
-<link rel="modulepreload" href="./js/pages.js">
-<link rel="modulepreload" href="./js/pages-ink.js">
-<link rel="modulepreload" href="./js/pages-paint.js">
-<link rel="modulepreload" href="./js/pages-dom.js">
-<link rel="modulepreload" href="./js/book.js">
-<link rel="modulepreload" href="./js/book-curve.js">
-<link rel="modulepreload" href="./js/book-mat.js">
-<link rel="modulepreload" href="./js/polaroids.js">
-<link rel="modulepreload" href="./js/note.js">
-<link rel="modulepreload" href="./js/cutout.js">
-<link rel="modulepreload" href="./js/sticker.js">
-<link rel="modulepreload" href="./js/pad.js">
-<link rel="modulepreload" href="./js/load.js">
+<link rel="stylesheet" href="./css/site.css?v=3">
+<!-- ?v= keeps a phone from mixing old and new files for the ten minutes it may keep a copy: raise the number everywhere in this file with each update.
+     The import map has to come before anything that loads a module. After it, browsers ignore the map on a reload and the site never starts. -->
+<script type="importmap">{"imports": {"three": "./js/vendor/three.module.js?v=3", "./js/book-curve.js": "./js/book-curve.js?v=3", "./js/book-mat.js": "./js/book-mat.js?v=3", "./js/book.js": "./js/book.js?v=3", "./js/content.js": "./js/content.js?v=3", "./js/cutout.js": "./js/cutout.js?v=3", "./js/load.js": "./js/load.js?v=3", "./js/main.js": "./js/main.js?v=3", "./js/note.js": "./js/note.js?v=3", "./js/pad.js": "./js/pad.js?v=3", "./js/pages-dom.js": "./js/pages-dom.js?v=3", "./js/pages-ink.js": "./js/pages-ink.js?v=3", "./js/pages-paint.js": "./js/pages-paint.js?v=3", "./js/pages.js": "./js/pages.js?v=3", "./js/polaroids.js": "./js/polaroids.js?v=3", "./js/quality.js": "./js/quality.js?v=3", "./js/stats.js": "./js/stats.js?v=3", "./js/sticker.js": "./js/sticker.js?v=3", "./js/vendor/three.core.js": "./js/vendor/three.core.js?v=3", "./js/vendor/three.module.js": "./js/vendor/three.module.js?v=3"}}</script>
+<link rel="modulepreload" href="./js/vendor/three.module.js?v=3">
+<link rel="modulepreload" href="./js/vendor/three.core.js?v=3">
+<link rel="modulepreload" href="./js/main.js?v=3">
+<link rel="modulepreload" href="./js/content.js?v=3">
+<link rel="modulepreload" href="./js/quality.js?v=3">
+<link rel="modulepreload" href="./js/pages.js?v=3">
+<link rel="modulepreload" href="./js/pages-ink.js?v=3">
+<link rel="modulepreload" href="./js/pages-paint.js?v=3">
+<link rel="modulepreload" href="./js/pages-dom.js?v=3">
+<link rel="modulepreload" href="./js/book.js?v=3">
+<link rel="modulepreload" href="./js/book-curve.js?v=3">
+<link rel="modulepreload" href="./js/book-mat.js?v=3">
+<link rel="modulepreload" href="./js/polaroids.js?v=3">
+<link rel="modulepreload" href="./js/note.js?v=3">
+<link rel="modulepreload" href="./js/cutout.js?v=3">
+<link rel="modulepreload" href="./js/sticker.js?v=3">
+<link rel="modulepreload" href="./js/pad.js?v=3">
+<link rel="modulepreload" href="./js/load.js?v=3">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>

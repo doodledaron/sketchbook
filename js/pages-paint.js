@@ -7,6 +7,10 @@ const P = Object.fromEntries(PAGES.map(p => [p.id, p]));
 export const ART = { flower: ['flower_blue'], stage: ['daron'], eyes: ['eyebig_blue'], facts: ['stay_blue'], numbers: ['mohawk', 'curly', 'shaggy', 'horns', 'mane', 'crown'].map(n => 'face_' + n), jams: ['eyepen_blue'], cover: ['eyepen_blue'] };
 const mark = (k, q, phrase, t = .0065) => { for (const m of k.find(q, phrase)) k.underline(m.x, m.y + m.size * .25, m.w, t, { color: C.pink }); };
 
+// The one photo a page stirs now and then, to show that photos can be picked up: [tall page, wide page].
+const STIR = { hello: ['talk', 'talk'], legal: ['aws', 'aws'], door: ['house', 'bells'], play: ['gal', 'gal'], content: ['doodle', 'doodle'], posts: ['rinjani', 'rinjani'], jams: ['mv1', 'mv1'] };
+export const tapPhoto = (id, T) => STIR[id]?.[T ? 0 : 1];
+
 export const PAINT = {
   flower(k, T, art) { // ribbons run off the outer edge and into the gutter
     k.art(art.flower_blue, T ? -.165 : -.08, T ? .085 : -.01, T ? 1.2 : 1.09);

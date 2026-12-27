@@ -504,7 +504,7 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
     if (calm) { if (!reducedMotion && book.pageVisible(d.page)) p.hov.x = .07; playing(); } // arrives late: it is laid down on the page
     arrived.get(d.id)?.r();
   }
-  let held = null, hover = null, spread = book.spread ?? 0, nx = 0, ny = 0; let moving = false; const waits = [], arrived = new Map(), later = [];
+  let held = null, hover = null, spread = book.spread ?? 0, nx = 0, ny = 0; let moving = false, stirT = -1e4; const waits = [], arrived = new Map(), later = [];
   PHOTOS.forEach((d, i) => { let r; const p = new Promise(q => { r = q; }); arrived.set(d.id, { p, r }); if (first !== undefined && d.page >> 1 !== first) later.push([d, i]); });
   for (const [i, d] of PHOTOS.entries()) if (first === undefined || d.page >> 1 === first) photoFiles(P, d.id);
   // Starting a clip costs a phone a few frames, so they wait for the page to land and then start one by one.
@@ -524,6 +524,7 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
       for (const [d] of later) photoFiles(P, d.id);
       while (later.length) { let b = 0; later.forEach(([d], i) => { if (Math.abs((d.page >> 1) - spread) < Math.abs((later[b][0].page >> 1) - spread)) b = i; }); const [d, i] = later.splice(b, 1)[0]; try { await make(d, i, calm); } catch (e) { console.error('print', d.id, e); } }
     },
+    get stirring() { return !held && performance.now() - stirT < 1600; }, // only the small hint movement, not worth a softer picture
     get moving() { return moving; }, // true while a print itself moves; a playing clip does not count
     update(dt) {
       dt = Math.min(dt || 0, .05); let on = false;
@@ -540,8 +541,8 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
       if (id === hover) return; const o = byId.get(hover); hover = id; if (o) { o.hov.to = 0; o.tilt.to = 0; for (const q of o.above) q.rise.to = q.hov.to = 0; }
       const p = byId.get(id); if (p && !held && !reducedMotion) { p.hov.to = p.above.length ? .034 : .062; for (const q of p.above) { q.rise.to = .030; q.hov.to = .012; } } // lifting one lifts what lies on it
     },
-    /** A short lift, to show that a print can be picked up. */
-    nudge(id) { const p = byId.get(id); if (!p || held || hover === id || reducedMotion) return; p.hov.to = .1; p.tilt.to = .02; setTimeout(() => { if (hover !== id && held !== id) { p.hov.to = 0; p.tilt.to = 0; } }, 520); },
+    /** A small stir, to show that a print can be picked up. */
+    nudge(id) { const p = byId.get(id); if (!p || held || hover === id || reducedMotion) return; stirT = performance.now(); p.hov.to = .05; p.tilt.to = .022; setTimeout(() => { if (hover !== id && held !== id) p.tilt.to = -.016; }, 260); setTimeout(() => { if (hover !== id && held !== id) { p.hov.to = 0; p.tilt.to = 0; } }, 560); },
     // Pick up; calling it again on the held print turns it over.
     pickUp(id) {
       const p = byId.get(id); if (!p) return Promise.resolve(); if (held === id) return api.flip(); if (held) release(byId.get(held));

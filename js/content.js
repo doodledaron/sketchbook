@@ -4,6 +4,9 @@
 // `wide` = desktop/tablet page (aspect 0.78 w/h), `tall` = phone page (aspect 0.62 w/h), shown one page at a time.
 // x, y: centre as fractions of the page; w: fraction of page width; peel: which way the loose corner points (degrees), len: how much of it is loose, curl: how far it folds over (radians)
 export const STICKER = { page:2, text:['show,','don’t tell.'], wide:{x:.235,y:.86,w:.37,rot:-8,peel:-34,len:.108,curl:2.55}, tall:{x:.275,y:.888,w:.43,rot:-8,peel:-34,len:.108,curl:2.55} };
+// The round sticker on the first page. `a` = height / width; `shake`: it wobbles now and then.
+export const TIP = { page:1, seal:true, shake:true, a:1, text:[matchMedia('(hover: none)').matches ? 'tap the' : 'click the', 'images', 'for more info'],
+  wide:{x:.85,y:.45,w:.25,rot:7,peel:-48,len:.075,curl:2.2}, tall:{x:.85,y:.425,w:.28,rot:7,peel:-48,len:.075,curl:2.2} };
 export const COLORS = { paper:'#F7EFDF', scrap:'#ECE0C8', blue:'#1D34D8', pink:'#E4566A', pinkInk:'#C23A50', ink:'#14227F' };
 export const FONTS = { sans:'DM Sans', hand:'Nanum Pen Script', zh:'Zhi Mang Xing' };
 export const TABS = [ {label:'Hello',spread:0}, {label:'About',spread:1}, {label:'Tech',spread:2}, {label:'Creative',spread:3}, {label:'Hangzhou',spread:4}, {label:'Content',spread:5}, {label:'Community',spread:6}, {label:'Fun facts',spread:7} ];
