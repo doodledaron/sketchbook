@@ -43,6 +43,7 @@
 <link rel="modulepreload" href="./js/polaroids.js">
 <link rel="modulepreload" href="./js/note.js">
 <link rel="modulepreload" href="./js/cutout.js">
+<link rel="modulepreload" href="./js/pad.js">
 <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js" } }</script>
 </head>
 <body>
@@ -58,7 +59,7 @@
   // The pink line follows the files that have really arrived. TOTAL is roughly what one visit downloads before the book opens; it only sets the pace.
   // The first file is the biggest, so the line also creeps up to a fifth on its own: a slow start should not look stuck.
   (() => {
-    const TOTAL = 7.2e6, cue = document.getElementById('cue'), root = document.documentElement; let got = 0, seen = 0;
+    const TOTAL = 8.9e6, cue = document.getElementById('cue'), root = document.documentElement; let got = 0, seen = 0;
     const show = p => cue.style.setProperty('--done', p.toFixed(3));
     const tick = () => {
       const all = performance.getEntriesByType('resource'); for (; seen < all.length; seen++) got += all[seen].encodedBodySize || 0;

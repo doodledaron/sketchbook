@@ -82,7 +82,7 @@ export const PAINT = {
     }
   },
 
-  legal(k, T) {
+  legal(k, T, art, hot) {
     const p = P.legal, x = .11, [a, b] = p.items;
     const item = (it, y, w, S) => {
       k.brush([[x - .003, y - S.h * 1.12], [x + .1, y - S.h * 1.12 - .003], [x + S.rule, y - S.h * 1.12 + .001]], .0055);
@@ -91,7 +91,9 @@ export const PAINT = {
       return k.para(it.t, x, q.bottom + S.b * 1.55, w, S.b, { lh: S.lh });
     };
     const h = k.head(p.title, x - .006, T ? .16 : .185, T ? .16 : .182, { lead: .96 });
-    k.swash(x + (T ? .36 : .4), h[1].y + h[1].h + .012, .18, .0075, { color: C.pink });
+    k.swash(x + (T ? .27 : .32), h[1].y + h[1].h + .012, .18, .0075, { color: C.pink });
+    k.hand([p.more.h], T ? .615 : .655, T ? .235 : .27, T ? .056 : .046, { tilt: -3, color: C.pinkInk });
+    k.link(p.more.t, '#awards', `${p.more.t}: awards and certificates`, T ? .615 : .655, T ? .312 : .34, T ? .068 : .055, { hot: hot === 0, tilt: -3 });
     if (T) {
       item(a, .47, .84, { h: .062, m: .0385, b: .043, lh: 1.32, rule: .82 });
       item(b, .845, .84, { h: .062, m: .0385, b: .043, lh: 1.32, rule: .82 });
@@ -102,11 +104,9 @@ export const PAINT = {
   },
 
   door(k, T) {
-    const p = P.door, x = .07, s = T ? .076 : .066;
+    const p = P.door, x = .07, s = T ? .07 : .06;
     k.head(p.title, x - .006, T ? .13 : .14, T ? .14 : .146, { lead: .84 });
-    k.hand(k.handLines(p.hand[0], s, T ? .83 : .84), x + .008, T ? 1.437 : 1.176, s, { tilt: -2.5, lead: .95 });
-    if (T) k.arrow([[.24, 1.345], [.15, 1.26], [.11, 1.14], [.16, 1.02]], .0065, { color: C.pink });
-    else k.arrow([[.2, 1.085], [.14, 1.04], [.12, .98], [.16, .915]], .005, { color: C.pink, headLen: .028 });
+    k.hand(k.handLines(p.hand[0], s, T ? .4 : .9), x + .008, T ? 1.31 : 1.17, s, { tilt: -2.5, lead: .95 });
   },
 
   play(k, T, art, hot) {
@@ -147,15 +147,18 @@ export const PAINT = {
   content(k, T, art, hot) { // the follower count is the picture
     const p = P.content, [a, b] = p.stats, x = .07;
     k.head(p.title, x - .006, T ? .15 : .145, T ? .093 : .091, { lead: 1.0 });
-    k.head(a.n, x - .014, T ? .68 : .6, T ? .345 : .34, { color: C.pink, miss: .006, track: -.065 });
-    const q = k.para(a.t, x, T ? .77 : .68, .84, T ? .062 : .056, { weight: 700 });
-    k.link(p.cta, LINKS[p.link], `${p.cta} on Instagram`, x + .004, q.bottom + (T ? .13 : .105), T ? .1 : .084, { hot: hot === 0, tilt: -2.5 });
-    k.head(b.n, x - .006, T ? 1.3 : 1.105, T ? .175 : .165, { track: -.06 });
-    k.para(b.t, T ? .515 : .5, T ? 1.215 : 1.02, .4, T ? .043 : .037, { weight: 700, lh: 1.27 });
+    k.head(a.n, x - .01, T ? .455 : .415, T ? .168 : .165, { color: C.pink, miss: .006, track: -.065 });
+    k.head(b.n, T ? .52 : .515, T ? .455 : .415, T ? .168 : .165, { track: -.06 });
+    k.para(a.t, x, T ? .528 : .474, .4, T ? .042 : .035, { weight: 700, lh: 1.27 });
+    k.para(b.t, T ? .53 : .525, T ? .528 : .474, .39, T ? .042 : .035, { weight: 700, lh: 1.27 });
+    k.link(p.cta, LINKS[p.link], `${p.cta} on Instagram`, x + .004, T ? .715 : .6, T ? .082 : .066, { hot: hot === 0, tilt: -2.5 });
+    k.head(p.make, x - .006, T ? .925 : .775, T ? .122 : .118);
+    k.hand([p.motto.join(' ')], T ? .52 : .53, T ? .78 : .65, T ? .069 : .068, { tilt: -4, color: C.pinkInk });
+    k.hand([p.themes[0].h], .125, T ? 1.02 : .858, T ? .064 : .054, { tilt: -1.5, color: C.pinkInk });
   },
 
   posts(k, T) {
-    k.hand(k.handLines(P.posts.hand, .066, T ? .27 : .36), T ? .695 : .625, T ? .15 : .14, .066, { tilt: -4, color: C.pinkInk });
+    P.posts.themes.forEach((t, i) => k.hand([t.h], .13, T ? .122 + i * .49 : .102 + i * .402, T ? .064 : .054, { tilt: -1.5, color: C.pinkInk }));
   },
 
   jams(k, T, art) {
@@ -176,11 +179,9 @@ export const PAINT = {
   eyes(k, T, art, hot) { // the eye looks down at what's on offer
     const p = P.eyes, x = .075, S = T ? .043 : .034, h = T ? .053 : .044;
     k.art(art.eyebig_blue, T ? -.1 : -.085, T ? -.03 : -.05, T ? .5 : .47, { cut: [.8, 0, .2, .012] });
-    k.hand(p.hand, T ? .5 : .5, T ? .16 : .13, T ? .083 : .075, { tilt: -4, color: C.pinkInk, step: .03 });
-    k.link(p.cta, LINKS[p.link], 'Message @doodledaron on Instagram', T ? .57 : .58, T ? .42 : .37, T ? .11 : .095, { hot: hot === 0, tilt: -3 });
-    k.head(p.title, x - .008, T ? .67 : .575, T ? .14 : .13, { lead: .9, miss: .005, track: -.055 });
-    let y = k.para(p.intro, x, T ? .895 : .785, T ? .86 : .82, S, { lh: 1.35 }).bottom + (T ? .085 : .07);
-    for (const o of p.offers) { const q = k.para(o.h, x, y, .86, h, { weight: 900, color: C.blue, track: -.03 }), r = k.para(o.t, x, q.bottom + S * 1.25, .88, S, { lh: 1.28 }); y = r.bottom + (T ? .074 : .064); }
+    k.head(p.title, x - .008, T ? .635 : .54, T ? .135 : .12, { lead: .9, miss: .005, track: -.055 });
+    let y = k.para(p.intro, x, T ? .85 : .725, T ? .86 : .82, S, { lh: 1.35 }).bottom + (T ? .072 : .057);
+    for (const o of p.offers) { const q = k.para(o.h, x, y, .86, h, { weight: 900, color: C.blue, track: -.03 }), r = k.para(o.t, x, q.bottom + S * 1.25, .88, S, { lh: 1.28 }); y = r.bottom + (T ? .067 : .054); }
   },
 
   facts(k, T, art, hot) {

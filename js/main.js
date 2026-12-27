@@ -6,6 +6,7 @@ import { createPages, mountFallback } from './pages.js';
 import { createCutout } from './cutout.js';
 import { GFX } from './quality.js';
 import { loadStats } from './stats.js';
+import { createPad } from './pad.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -107,6 +108,7 @@ async function start() {
     if (cap) cap.textContent = p.cap;
     if (a) { a.hidden = !p.link; if (p.link) { a.href = LINKS[p.link]; a.textContent = p.cta || 'Play it'; } }
   }
+  const pad = createPad();
   let returnFocus = null;
   async function pick(id, viaKeys) { returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }
   async function put() { showHolding(null); wake(); returnFocus?.focus?.(); returnFocus = null; await pol.putDown(); wake(); }
@@ -170,6 +172,7 @@ async function start() {
     if (h.away) return put();
     if (h.photo) return pick(h.photo);
     if (h.note) { note.toggle(); return; }
+    if (h.link?.href === '#awards') { hover(null); return pad.show(); }
     if (h.link) { window.open(h.link.href, '_blank', 'noopener'); return; }
     if (h.tab !== undefined) return go(TABS[h.tab].spread, tall ? 0 : undefined);
     if (h.corner) return h.corner > 0 ? next() : prev();
@@ -178,7 +181,7 @@ async function start() {
   canvas.addEventListener('pointerleave', () => { if (!down) { aim.px = aim.py = 0; hover(null); } });
   // One gesture turns one page. A trackpad keeps sending a fading tail after the fingers lift, so stay locked until it goes quiet or clearly speeds up again.
   let wheelAt = 0, wheelSum = 0, wheelLast = 0, wheelAvg = 0, wheelLock = false;
-  addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); 
+  addEventListener('wheel', e => { if (e.ctrlKey || pad.open) return; e.preventDefault(); 
     const n = performance.now(), gap = n - wheelLast, dl = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 30 : 1), m = Math.abs(dl), was = wheelAvg; wheelLast = n; wheelAvg = gap > 150 ? m : .7 * was + .3 * m;
     if (pol.held || !isOpen) return; if (gap > 150) wheelSum = 0;
     if (wheelLock) { const age = n - wheelAt; if (age > 450 && (gap > 150 || (m > 24 && m > was * 1.8) || (age > 1000 && m > 60 && m >= was))) wheelLock = false; else return; }
@@ -186,6 +189,7 @@ async function start() {
 
   // ---------- keys, buttons, DOM mirror ----------
   addEventListener('keydown', e => {
+    if (pad.open) return;
     if (e.key === 'Escape' && pol.held) return put();
     if (e.key === 'Tab' && pol.held && holding) { // stay in the little bar while a print is in the hand
       const f = [...holding.querySelectorAll('a,button')].filter(q => !q.hidden), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus(); return;
@@ -197,6 +201,7 @@ async function start() {
   });
   $('next')?.addEventListener('click', next); $('prev')?.addEventListener('click', prev);
   document.addEventListener('sketchbook:goto', e => { const { spread, page } = e.detail || {}; go(spread ?? 0, tall && page !== undefined ? page % 2 : undefined); });
+  document.addEventListener('sketchbook:awards', () => { asked++; go(2, tall ? 1 : undefined).then(() => pad.show()); });
   document.addEventListener('sketchbook:facts', async e => { const mine = ++asked; await noteReady; if (mine !== asked) return; const want = e.detail?.open; if (want === undefined || want !== note.open) { go(FACTS.page >> 1, tall ? 1 : undefined).then(() => note.toggle()); } });
   document.addEventListener('sketchbook:photo', e => { const p = PHOTOS.find(q => q.id === e.detail?.id); const mine = ++asked; if (p) go(p.page >> 1, tall ? p.page % 2 : undefined).then(() => pol.whenReady(p.id)).then(() => { if (mine === asked && book.spread === p.page >> 1 && !pol.held) pick(p.id, true); }); });
   let rt; addEventListener('resize', () => { frame(); clearTimeout(rt); rt = setTimeout(() => { if (isTall() !== tall) location.reload(); }, 250); });

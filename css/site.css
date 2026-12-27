@@ -50,6 +50,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
 @media (max-width: 440px) { #holding { flex-wrap: wrap; justify-content: center; width: max-content; padding: 8px 12px 2px; } #holding-caption { width: 100%; text-align: center; } }
 
+/* the memo pad: a gummed block of paper with a pink strip across the top */
+#pad { border: 0; padding: 0 14px 18px 0; background: none; color: var(--ink); width: min(500px, calc(100vw - 30px)); max-width: none; max-height: none; overflow: visible; perspective: 1400px; }
+#pad::backdrop { background: rgb(12 22 104 / .42); animation: dim .3s; }
+#pad .block { position: relative; transform-origin: 50% 0; rotate: -1.4deg; animation: pop .55s cubic-bezier(.2, 1.25, .35, 1); }
+#pad .block::before { content: ''; position: absolute; inset: 5px -9px -11px 6px; rotate: .7deg; background: #b98d5b; box-shadow: 0 2px 3px rgb(8 12 60 / .3), 0 16px 26px -6px rgb(8 12 60 / .38); } /* board at the back */
+#pad .sheet { position: relative; display: flex; flex-direction: column; max-height: min(740px, calc(100dvh - 64px)); padding: 56px 28px 12px 34px;
+  background: radial-gradient(130% 60% at 100% 100%, rgb(120 90 40 / .13), transparent 55%), linear-gradient(100deg, rgb(255 255 255 / .34), transparent 42%), url('../assets/maps/paper-albedo.webp') 0 0 / 420px, var(--paper);
+  /* the sheets underneath, each a hair out of line */
+  box-shadow: inset 0 0 0 .5px rgb(120 95 50 / .25), 1px 1px 0 #efe5d0, 1.5px 2px 0 #c9ba9a, 3px 3px 0 #f3ead8, 3.5px 4.5px 0 #c9ba9a, 5px 6px 0 #efe5d0, 5.5px 7px 0 #bfae8c; border-radius: 0 0 3px 2px; }
+#pad .sheet::before { content: ''; position: absolute; left: -2px; right: -7px; top: -5px; height: 33px; background: linear-gradient(rgb(255 255 255 / .3), transparent 22%, transparent 68%, rgb(90 10 30 / .2)), url('../assets/maps/paper-albedo.webp') 0 0 / 260px, var(--pink); background-blend-mode: normal, multiply, normal; box-shadow: 0 1.5px 2px rgb(60 30 20 / .3); border-radius: 2px 2px 0 0; }
+#pad .sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 28px; height: 20px; background: linear-gradient(rgb(90 60 20 / .17), transparent); pointer-events: none; } /* the sheet bends out of the glue */
+#pad h2 { margin: 0 0 4px; font: 900 clamp(29px, 8.4vw, 39px)/.96 var(--sans); letter-spacing: -.045em; color: var(--blue); text-wrap: balance; }
+#pad .list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; margin-right: -14px; padding-right: 14px; outline-offset: -3px; }
+#pad h3 { margin: 12px 0 0; font: 400 28px/1.1 var(--hand); color: var(--pink-ink); }
+#pad ul { list-style: none; margin: 0; padding: 0; }
+#pad li { padding: 5px 0 4px; border-bottom: 1px solid rgb(29 52 216 / .2); font-size: 15px; line-height: 1.28; }
+#pad li b { font-weight: 700; } #pad li span { color: var(--blue); margin-left: .25em; }
+#pad button { align-self: flex-end; min-height: 44px; margin-top: 4px; padding: 0 4px; font: 400 28px/1 var(--hand); color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; rotate: -2deg; }
+#pad button:hover { text-decoration-color: var(--pink); }
+#pad.bye .block { animation: away .22s ease-in forwards; } #pad.bye::backdrop { opacity: 0; transition: opacity .2s; }
+@keyframes pop { from { opacity: 0; transform: translateY(70px) rotateX(38deg) scale(.72); } 40% { opacity: 1; } }
+@keyframes away { to { opacity: 0; transform: translateY(46px) rotateX(20deg) scale(.84); } }
+@keyframes dim { from { opacity: 0; } }
+
 :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 #nav :focus-visible { outline-color: var(--paper); outline-offset: -2px; }
 #focus-name { position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 8px 16px; background: var(--paper); color: var(--blue); font-weight: 700; outline: 3px solid var(--pink); max-width: calc(100vw - 24px); }
@@ -93,6 +117,8 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
 .is-plain .prints .go { width: min(320px, calc(50% - 12px)); }
 .is-plain .prints .go .print { width: 100%; margin-left: 0; }
 .is-plain .go .hand { text-align: center; margin: .6em 0 0; }
+.is-plain .p-content h3, .is-plain .p-posts h3 { font-size: 1.7rem; margin: 1.6em 0 .4em; }
+.is-plain .awards { margin-top: 2em; } .is-plain .awards summary { cursor: pointer; font-weight: 900; font-size: 1.3em; color: var(--blue); } .is-plain .awards ul { padding-left: 1.1em; margin: .3em 0 1em; } .is-plain .awards h3 { margin-top: .8em; }
 .is-plain .offers { list-style: none; padding: 0; }
 .is-plain .offers li { margin: 0 0 .9em; }
 .is-plain .offers b { color: var(--blue); font-size: 1.2em; }

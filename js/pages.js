@@ -34,7 +34,7 @@ export async function createPages({ layout = 'wide', assetsBase = 'assets/', pxW
     return canvas;
   }
   // Link rects have to exist before the first paint, so lay those pages out once on a small sheet.
-  PAGES.forEach((p, i) => { links[i] = []; if (p.link || p.links || p.items?.some(t => t.link)) render(p.id, i, {}, Object.assign(document.createElement('canvas'), { width: 200, height: Math.round(h * 200 / w) })); });
+  PAGES.forEach((p, i) => { links[i] = []; if (p.link || p.links || p.more || p.items?.some(t => t.link)) render(p.id, i, {}, Object.assign(document.createElement('canvas'), { width: 200, height: Math.round(h * 200 / w) })); });
 
   return {
     async paintPage(i) {
