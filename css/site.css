@@ -112,6 +112,7 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
 .is-plain #community .print { width: min(360px, 28%); }
 .is-plain .p-numbers { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 clamp(40px, 6vw, 96px); }
 .is-plain .p-numbers .hand { margin-bottom: .9em; }
+.is-plain .faces { flex: 1 1 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; align-items: end; margin-top: 2em; }
 .is-plain details { margin-bottom: 3em; }
 .is-plain summary { cursor: pointer; font-weight: 900; font-size: 1.6em; letter-spacing: -.03em; color: var(--blue); min-height: 44px; }
 .is-plain details li { padding: .55em 0; border-bottom: 1.5px solid var(--blue); }
@@ -126,6 +127,7 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
   .is-plain .prints .print:nth-child(even) { margin-left: auto; }
   .is-plain section, .is-plain #community { grid-template-columns: minmax(0, 1fr); }
   .is-plain #hello .p-hello { order: -1; }
+  .is-plain .faces { grid-template-columns: repeat(3, 1fr); }
   .is-plain .p-jams h2 { font-size: min(52px, 11.4vw); }
   .is-plain #creative .p-play { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .is-plain #creative .p-play .print { width: min(320px, 78vw); margin-bottom: 36px; }

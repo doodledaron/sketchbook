@@ -4,7 +4,7 @@ const GLUE = ['Kling 2.0', '46 cards', 'Top 20', '22 seconds', 'A 3D', 'I showed
 export const glue = s => GLUE.reduce((t, g) => t.replace(g, g.replace(' ', '\u00a0')), s);
 const P = Object.fromEntries(PAGES.map(p => [p.id, p]));
 
-export const ART = { flower: ['flower_blue'], stage: ['daron'], eyes: ['eyebig_blue', 'chain_blue'], facts: ['stay_blue'], jams: ['eyepen_blue'], cover: ['eyepen_blue'] };
+export const ART = { flower: ['flower_blue'], stage: ['daron'], eyes: ['eyebig_blue', 'chain_blue'], facts: ['stay_blue'], numbers: ['mohawk', 'curly', 'shaggy', 'horns', 'mane', 'crown'].map(n => 'face_' + n), jams: ['eyepen_blue'], cover: ['eyepen_blue'] };
 const mark = (k, q, phrase, t = .0065) => { for (const m of k.find(q, phrase)) k.underline(m.x, m.y + m.size * .25, m.w, t, { color: C.pink }); };
 
 export const PAINT = {
@@ -143,26 +143,33 @@ export const PAINT = {
     const n = k.find(r, '50+')[0]; if (n) k.ring(n.x - .009, n.y - S * .98, n.w + .016, S * 1.38, .0038, { color: C.pink });
   },
 
+  content(k, T, art, hot) { // the follower count is the picture
+    const p = P.content, [a, b] = p.stats, x = .07;
+    k.head(p.title, x - .006, T ? .15 : .145, T ? .093 : .091, { lead: 1.0 });
+    k.head(a.n, x - .014, T ? .68 : .6, T ? .345 : .34, { color: C.pink, miss: .006, track: -.065 });
+    const q = k.para(a.t, x, T ? .77 : .68, .84, T ? .062 : .056, { weight: 700 });
+    k.link(p.cta, LINKS[p.link], `${p.cta} on Instagram`, x + .004, q.bottom + (T ? .13 : .105), T ? .1 : .084, { hot: hot === 0, tilt: -2.5 });
+    k.head(b.n, x - .006, T ? 1.3 : 1.105, T ? .175 : .165, { track: -.06 });
+    k.para(b.t, T ? .515 : .5, T ? 1.215 : 1.02, .4, T ? .043 : .037, { weight: 700, lh: 1.27 });
+  },
+
+  posts(k, T) {
+    k.hand(P.posts.hand, T ? .72 : .69, T ? .2 : .17, T ? .1 : .086, { tilt: -4, color: C.pinkInk });
+  },
+
   jams(k, T, art) {
     k.head(P.jams.title, .063, T ? .125 : .133, T ? .112 : .113, { lead: .92 });
     k.art(art.eyepen_blue, T ? .7 : .715, T ? 1.27 : .955, .2, { rot: -8, cut: [0, 0, .36, .17] });
   },
 
-  numbers(k, T, art, hot) {
-    const p = P.numbers, [a, b] = p.stats;
-    if (T) {
-      k.head(a.n, .1, .525, .66, { miss: .007 });
-      k.para(a.t, .535, .3, .4, .05, { weight: 700, lh: 1.24 });
-      k.head(b.n, .955, 1.09, .62, { color: C.pink, align: 'right', track: -.075 });
-      k.para(b.t, .115, 1.195, .8, .05, { weight: 700, lh: 1.24, balance: true });
-      k.link(p.cta, LINKS[p.link], p.cta, .118, 1.46, .115, { hot: hot === 0, tilt: -3 });
-    } else {
-      k.head(a.n, .098, .49, .6, { miss: .006 });
-      k.para(a.t, .5, .275, .4, .042, { weight: 700, lh: 1.26 });
-      k.head(b.n, .945, .915, .5, { color: C.pink, align: 'right', track: -.075 });
-      k.para(b.t, .335, .99, .6, .042, { weight: 700, lh: 1.26 });
-      k.link(p.cta, LINKS[p.link], p.cta, .118, 1.16, .095, { hot: hot === 0, tilt: -3 });
-    }
+  numbers(k, T, art, hot) { // the two counts on top, Daron's drawn faces as the crowd below
+    const p = P.numbers, [a, b] = p.stats, y = T ? .4 : .335, z = T ? .42 : .37, s = T ? .04 : .036, x2 = T ? .44 : .43;
+    k.head(a.n, .098, y, z, { miss: .006 }); k.para(a.t, .108, y + s * 1.9, T ? .325 : .29, s, { weight: 700, lh: 1.26 });
+    k.head(b.n, x2, y, z, { color: C.pink, track: -.075 }); k.para(b.t, x2 + .012, y + s * 1.9, .42, s, { weight: 700, lh: 1.26 });
+    k.link(p.cta, LINKS[p.link], p.cta, .112, T ? .745 : .665, T ? .1 : .074, { hot: hot === 0, tilt: -3 });
+    const spots = T ? { shaggy: [.085, .83, .22, 0], mohawk: [.36, .835, .28, 0], curly: [.665, .82, .285, 2], horns: [.085, 1.19, .265, -2], mane: [.39, 1.2, .275, 0], crown: [.74, 1.19, .175, 3] }
+      : { mohawk: [.445, .555, .24, 0], curly: [.685, .545, .265, 2], shaggy: [.08, .775, .215, -2], horns: [.305, .865, .245, 0], mane: [.555, .87, .265, 0], crown: [.825, .87, .14, 3] };
+    for (const [n, [x, yy, w, rot]] of Object.entries(spots)) k.art(art['face_' + n], x, yy, w, { rot });
   },
 
   eyes(k, T, art) {
@@ -173,11 +180,11 @@ export const PAINT = {
 
   facts(k, T, art, hot) {
     const p = P.facts, x = .11, s = T ? .064 : .05, n = T ? .064 : .044;
-    k.head(p.title, x - .01, T ? .945 : .81, T ? .2 : .22, { miss: .0055, track: -.06 });
-    k.art(art.stay_blue, T ? .66 : .66, T ? .83 : .63, T ? .25 : .27, { rot: 2.5 });
+    k.head(p.title, x - .01, T ? .915 : .79, T ? .18 : .2, { miss: .0055, track: -.06 });
+    k.art(art.stay_blue, T ? .66 : .66, T ? .8 : .665, T ? .25 : .24, { rot: 2.5 });
     const col = x + Math.max(...p.links.map(l => k.measure(l.t, 900, s, -.03))) + .045;
     p.links.forEach((l, i) => {
-      const y = T ? 1.05 + i * .137 : .925 + i * .095, nw = k.measure(l.n, 400, n, 0, F.hand);
+      const y = T ? 1.01 + i * .121 : .885 + i * .083, nw = k.measure(l.n, 400, n, 0, F.hand);
       k.link(l.t, LINKS[l.link], `${l.t}, ${l.n}`, x, y, s, { hot: hot === i, sans: true, extraH: T ? .062 : 0, extraW: T ? nw : col - x + nw });
       k.hand([l.n], T ? x + .004 : col, T ? y + .064 : y, n, { tilt: -.8, color: C.pinkInk });
     });

@@ -25,8 +25,10 @@ function html() {
     page('play', P.play.items.map((i, n) => `<div class="item"><h2>${lines(i.h)}</h2><p>${esc(i.t)}</p>${i.link ? `<p class="hand">${ext(LINKS[i.link], `${esc(i.cta)}<span class="sr">: ${flat(i.h)}</span>`)}</p>` : ''}</div>${photos('play').split(/(?=<figure)/)[n] || ''}`).join('')),
     page('stage', `<p class="zh" lang="zh-Hans">${lines(P.stage.zh)}</p>${art(P.stage.art, P.stage.alt)}`) +
     page('story', `<h2>${lines(P.story.title)}</h2><p class="hand pink">${esc(P.story.sub)}</p>${P.story.body.split('\n\n').map(t => `<p>${esc(t)}</p>`).join('')}`),
+    page('content', `<h2>${lines(P.content.title)}</h2>${stat(P.content.stats[0], 'pink big')}<p class="hand">${ext(LINKS[P.content.link], esc(P.content.cta))}</p>${stat(P.content.stats[1])}`) +
+    page('posts', `<p class="hand pink">${P.posts.hand.map(esc).join(' ')}</p><div class="prints">${photos('posts')}</div>`),
     page('jams', `<h2>${lines(P.jams.title)}</h2><div class="prints">${photos('jams')}</div>`) +
-    page('numbers', `${stat(P.numbers.stats[0], 'big')}${stat(P.numbers.stats[1], 'pink big')}<p class="hand">${ext(LINKS[P.numbers.link], esc(P.numbers.cta))}</p>`),
+    page('numbers', `${stat(P.numbers.stats[0], 'big')}${stat(P.numbers.stats[1], 'pink big')}<p class="hand">${ext(LINKS[P.numbers.link], esc(P.numbers.cta))}</p><div class="faces" role="img" aria-label="${esc(P.numbers.alt)}">${P.numbers.faces.map(n => art('face_' + n, '')).join('')}</div>`),
     page('eyes', `${art(P.eyes.art, P.eyes.alt)}<p class="hand pink">${P.eyes.hand.map(esc).join(' ')}</p>`) +
     page('facts', `<details><summary>${esc(FACTS.title)}</summary><ul>${FACTS.list.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details><h2>${lines(P.facts.title)}</h2><ul class="links">${P.facts.links.map(l => `<li>${ext(LINKS[l.link], `<b>${esc(l.t)}</b> <span class="hand pink">${esc(l.n)}</span>`)}</li>`).join('')}</ul>${art(P.facts.sign, P.facts.signAlt, 'sign')}`),
   ];
