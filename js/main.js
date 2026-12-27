@@ -22,18 +22,22 @@ function webgl() { try { return !!document.createElement('canvas').getContext('w
 async function start() {
   if (!webgl() || Q.has('plain')) { await loadStats(); return fallback(); }
   root.dataset.gfx = GFX.tier;
-  const [{ createBook }, { createPolaroids, photoFiles }, { createNote }] = await Promise.all([import('./book.js'), import('./polaroids.js'), import('./note.js'), loadStats()]);
-  // start every download the first spread needs side by side
-  fetchMaps(BASE); for (const p of PHOTOS) if (p.page < 2) photoFiles(BASE + 'photos/', p.id);
+  const [{ createBook }, { createPolaroids, photoFiles, loadImage }, { createNote }] = await Promise.all([import('./book.js'), import('./polaroids.js'), import('./note.js'), loadStats()]);
+  // start every download side by side; the book opens when all of it is in
+  fetchMaps(BASE); for (const p of [...PHOTOS].sort((a, b) => a.page - b.page)) photoFiles(BASE + 'photos/', p.id);
+  for (const k of ['albedo', 'normal', 'rough', 'shadow']) loadImage(`${BASE}face/face-${k}.webp`);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .1, 30);
   scene.add(camera);
 
   const pages = await createPages({ layout, assetsBase: BASE, pxWidth: tall ? GFX.page.tall : GFX.page.wide });
+  const drawings = pages.loadAll();
   const book = await createBook({ scene, renderer, layout, pageCount: PAGES.length, paintPage: pages.paintPage, paintCover: pages.paintCover, paintThumb: pages.paintThumb, tabs: TABS, assetsBase: BASE, reducedMotion });
   const pol = await createPolaroids({ scene, camera, renderer, book, layout, assetsBase: BASE, reducedMotion, first: 0 });
-  let sticker = { update: () => false }, face = { update: () => false };   // the magazine cutting, also later
+  // The magazine face and the sticker lie on the very next spread, so they are ready before the book opens.
+  const none = { update: () => false }, orNone = p => p.catch(e => { console.error(e); return none; });
+  const [face, sticker] = await Promise.all([orNone(createCutout({ scene, renderer, book, layout, assetsBase: BASE, reducedMotion })), orNone(createSticker({ scene, renderer, book, layout, reducedMotion }))]);
   let note = { open: false, update: () => false, raycast: () => false, setHover() {}, toggle() {} };   // the real one lies on the last page and arrives later
 
   // ---------- where we are ----------
@@ -88,7 +92,15 @@ async function start() {
     const atStart = book.spread === 0 && (!tall || side === 0), atEnd = book.spread === last && (!tall || side === 1);
     const p = $('prev'), n = $('next'); if (p) p.disabled = atStart; if (n) n.disabled = atEnd;
     pol.spreadChanged(book.spread); history.replaceState(null, '', book.spread ? '#' + (book.spread + 1) : location.pathname + location.search);
-    root.dataset.spread = book.spread; wake();
+    root.dataset.spread = book.spread; tapHint(); wake();
+  }
+  // Until the visitor picks up a first photo: the tip between the arrows says they can, and the photos on the page lift one after another.
+  let tapped = false, nudgeT = 0; const word = matchMedia('(hover: none)').matches ? 'tap a photo' : 'click a photo';
+  function tapHint() {
+    clearTimeout(nudgeT); const here = tapped || !hinted ? [] : PHOTOS.filter(p => p.page >> 1 === book.spread && (!tall || p.page % 2 === side));
+    root.classList.toggle('ask-tap', here.length > 0); if (!here.length) return; $('hint').textContent = word;
+    let n = 0; const step = () => { if (tapped || pol.held || n > 3) return; if (!book.flipping && !down) { pol.nudge(here[n++ % here.length].id); wake(); } nudgeT = setTimeout(step, n ? 1300 : 200); };
+    if (!reducedMotion) nudgeT = setTimeout(step, 900);
   }
   let asked = 0;   // a photo or note asked for before it arrived is dropped if the visitor has moved on
   async function go(s, wantSide) {
@@ -111,7 +123,7 @@ async function start() {
   }
   const pad = createPad();
   let returnFocus = null;
-  async function pick(id, viaKeys) { returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }
+  async function pick(id, viaKeys) { tapped = true; tapHint(); returnFocus = viaKeys ? document.activeElement : null; showHolding(id); wake(); if (viaKeys) $('putback')?.focus(); await pol.pickUp(id); wake(); }
   async function put() { showHolding(null); wake(); returnFocus?.focus?.(); returnFocus = null; await pol.putDown(); wake(); }
   $('putback')?.addEventListener('click', put);
 
@@ -207,17 +219,21 @@ async function start() {
   document.addEventListener('sketchbook:photo', e => { const p = PHOTOS.find(q => q.id === e.detail?.id); const mine = ++asked; if (p) go(p.page >> 1, tall ? p.page % 2 : undefined).then(() => pol.whenReady(p.id)).then(() => { if (mine === asked && book.spread === p.page >> 1 && !pol.held) pick(p.id, true); }); });
   let rt; addEventListener('resize', () => { frame(); clearTimeout(rt); rt = setTimeout(() => { if (isTall() !== tall) location.reload(); }, 250); });
   document.addEventListener('visibilitychange', wake);
+  // A phone short of memory can take the graphics away, which leaves blank paper. Start again on the same page; the second time in one visit, show the plain text version.
+  canvas.addEventListener('webglcontextlost', () => {
+    let n = 1; try { n = +sessionStorage.getItem('lost') + 1; sessionStorage.setItem('lost', n); sessionStorage.setItem('gfx', 'light'); } catch { n = 2; }
+    const again = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', again); const u = new URL(location.href); u.hash = book.spread + 1; if (n > 1) u.searchParams.set('plain', ''); history.replaceState(null, '', u); location.reload(); };
+    document.addEventListener('visibilitychange', again); again();
+  });
   addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1, tall ? 0 : undefined));
 
   // ---------- loop: only draws when something moves ----------
   let prevT = performance.now(), drawn = 0, noteIn; const noteReady = new Promise(r => { noteIn = r; });
-  // Everything past the first spread: downloads run at once, but painting and uploading wait for a still moment.
-  const calm = async () => { do await new Promise(r => setTimeout(r, 30)); while (!isOpen || book.flipping || down || pol.held || performance.now() - lastMove < 250); };
+  // Everything past the first spread. Behind the loading screen it only pauses for breath; if the book had to open early, painting waits for a still moment.
+  const calm = async () => { if (!root.classList.contains('is-ready')) return new Promise(r => setTimeout(r, 0)); do await new Promise(r => setTimeout(r, 30)); while (!isOpen || book.flipping || down || pol.held || performance.now() - lastMove < 250); };
   async function loadRest() {
     const n = createNote({ scene, book, layout, assetsBase: BASE, reducedMotion, calm });
-    const cut = createCutout({ scene, renderer, book, layout, assetsBase: BASE, reducedMotion, calm }).then(x => { face = x; wake(); }, e => console.error('cutout', e));
-    const stick = createSticker({ scene, renderer, book, layout, reducedMotion, calm }).then(x => { sticker = x; wake(); }, e => console.error('sticker', e));
-    await Promise.all([cut, stick, pol.loadRest(calm), book.loadRest(calm), n.then(x => { note = x; noteIn(); wake(); }, e => console.error('note', e))]);
+    await Promise.all([drawings, book.ready(), pol.loadRest(calm), book.loadRest(calm), n.then(x => { note = x; noteIn(); wake(); }, e => console.error('note', e))]);
     await calm(); await renderer.compileAsync(scene, camera); root.dataset.all = '1'; wake();
   }
   function tick(now) {
@@ -231,9 +247,14 @@ async function start() {
   window.sketchbook = { book, pol, get note() { return note; }, pages, gfx: GFX, get movingAt() { return movingAt; }, get sharpness() { return sharpness; }, go, next, prev, pick, put, camera, renderer, scene, get side() { return side; }, get drawn() { return drawn; } };
 
   const want = Math.min(last, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  // Nobody turns a page before every page and photo is in. If nothing at all arrives for 20 seconds the connection is gone, so open with what there is and keep trying.
+  const quiet = new Promise(r => { let had = -1, since = performance.now(); const t = setInterval(() => {
+    const now = performance.getEntriesByType('resource').length + pol.prints.length; if (root.classList.contains('is-ready')) return clearInterval(t);
+    if (now !== had) { had = now; since = performance.now(); } else if (performance.now() - since > 20000) { clearInterval(t); console.warn('opening early: the connection went quiet'); r(); } }, 500); });
+  await Promise.race([loadRest().catch(e => console.error('rest', e)), quiet]);
   root.classList.add('is-ready');
   cur.x = targetX(); cur.d = reducedMotion ? dist : dist * 1.16; // starts a step back and comes in as the cover opens
-  loadRest(); const opening = book.open(); setTimeout(() => { closed = false; wake(); }, 450); await opening; closed = false; isOpen = true;
+  const opening = book.open(); setTimeout(() => { closed = false; wake(); }, 450); await opening; closed = false; isOpen = true;
   if (queued) { const f = queued; queued = null; f(); } else if (want) await go(want, tall ? 0 : undefined);
   pages.fontsLate?.then(() => book.repaintAll()).then(wake);
   syncUI(); root.classList.add('is-open'); root.dataset.ready = '1';

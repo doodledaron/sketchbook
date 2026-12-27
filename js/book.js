@@ -296,18 +296,20 @@ export async function createBook({ scene, renderer, layout = 'wide', pageCount =
   }
   async function paint(p) {
     const src = await paintPage(p); if (!src || dead) return;
-    let e = tex.get(p); if (!e || !e.c) { e = { c: document.createElement('canvas'), k: 0, t: null }; tex.set(p, e); }
+    let e = tex.get(p); if (!e || !e.c) { e = { c: document.createElement('canvas'), k: 0, t: null }; }
     if (e.c.width !== src.width || e.c.height !== src.height) { e.c.width = src.width; e.c.height = src.height; e.t?.dispose(); e.t = null; }
     const g = e.c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, e.c.width, e.c.height); g.drawImage(src, 0, 0);
     if (!e.t) { e.t = new THREE.CanvasTexture(e.c); e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = aniso; e.t.generateMipmaps = true; e.t.minFilter = THREE.LinearMipmapLinearFilter; } else e.t.needsUpdate = true;
-    renderer.initTexture(e.t); applyTex(p); dirty = true;
+    renderer.initTexture(e.t); tex.set(p, e); applyTex(p); dirty = true;   // only listed once it worked, so a page that failed is tried again
+    if (!src.keep) src.width = src.height = e.c.width = e.c.height = 1;   // hand the memory back: phones allow only so much canvas, and past that pages come out blank
   }
+  const again = async f => { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (n > 1) throw e; await new Promise(r => setTimeout(r, 250 * (n + 1))); } };
   async function pump() {
     if (painting) return; painting = true;
     while (queue.length && !dead) {
       // the pages we are turning to come first; their neighbours wait until nothing moves, so painting never drops a frame mid-turn
       let n = queue.findIndex(p => p >> 1 === spread); if (n < 0) { holdUntil = 0; if (busy() || coverRun || opened && coverQ < 1) { await new Promise(r => setTimeout(r, 60)); continue; } n = 0; }
-      const p = queue.splice(n, 1)[0]; if (!wants(p)) { continue; } try { await paint(p); } catch (err) { console.error('page', p, err); } if (firstWait && tex.has(spread * 2) && tex.has(spread * 2 + 1)) { firstWait(); firstWait = null; } await new Promise(r => setTimeout(r, 0)); }
+      const p = queue.splice(n, 1)[0]; if (!wants(p)) { continue; } try { await again(() => paint(p)); } catch (err) { console.error('page', p, err); } if (firstWait && tex.has(spread * 2) && tex.has(spread * 2 + 1)) { firstWait(); firstWait = null; } await new Promise(r => setTimeout(r, 0)); }
     holdUntil = 0; painting = false; loadWait.splice(0).forEach(f => f());
   }
   const loadWait = []; let firstWait = null;
@@ -320,8 +322,8 @@ export async function createBook({ scene, renderer, layout = 'wide', pageCount =
   let dead = false;
   // small prints of every page, so a page flying past is never blank; the ones nearest to the open spread come first
   async function smallPages(calm) { if (paintThumb) for (const todo = [...Array(pageCount).keys()]; todo.length && !dead;) { const p = todo.splice(todo.reduce((b, q, i) => Math.abs((q >> 1) - spread) < Math.abs((todo[b] >> 1) - spread) ? i : b, 0), 1)[0]; await calm?.();
-    try { const c = await paintThumb(p); await calm?.(); const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const g = k.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, k.width, k.height); g.drawImage(c, 0, 0);
-      const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; renderer.initTexture(t); thumbs.get(p)?.dispose(); thumbs.set(p, t); applyTex(p); } catch (e) { console.error('small page', p, e); }
+    try { await again(async () => { const c = await paintThumb(p); await calm?.(); const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const g = k.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, k.width, k.height); g.drawImage(c, 0, 0);
+      const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; renderer.initTexture(t); thumbs.get(p)?.dispose(); thumbs.set(p, t); applyTex(p); c.width = c.height = k.width = k.height = 1; }); } catch (e) { console.error('small page', p, e); }
   } }
 
   // ---------- motion ----------

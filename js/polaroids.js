@@ -8,6 +8,7 @@
 //  - Contact shadow is an analytic soft rectangle whose width follows how far the print lifts at that spot.
 import { GFX } from './quality.js';
 import * as THREE from 'three';
+import { getImage } from './load.js';
 import { PHOTOS, FONTS, COLORS } from './content.js';
 
 const ASPECT = 851 / 700;                 // print height / width
@@ -34,9 +35,7 @@ export class Spring {
 // ---------------------------------------------------------------- textures
 const _imgs = new Map();
 export function loadImage(url) {
-  if (!_imgs.has(url)) _imgs.set(url, new Promise(res => {
-    const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('missing', url); res(null); }; im.src = url;
-  }));
+  if (!_imgs.has(url)) _imgs.set(url, getImage(url));
   return _imgs.get(url);
 }
 export function texFrom(src, { srgb = false, aniso = 8, repeat = false } = {}) {
@@ -500,6 +499,7 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
   async function make(d, i, calm) {
     const [al, nm, hg, rg] = await photoFiles(P, d.id); await calm?.(); const tex = { albedo: texFrom(captionCanvas(al, d.cap, k, freeSpan(d, i, layout, book.H)), { srgb: true, aniso }), normal: texFrom(nm, { aniso }), rough: texFrom(rg, { aniso: 2 }), height: hg };
     const p = new Print(ctx, d, tex, i); p.tex = tex; p.settle(prints.filter(q => q.page === d.page)); prints.push(p); byId.set(d.id, p); for (const t of [tex.albedo, tex.normal, tex.rough]) if (t) renderer.initTexture(t);
+    tex.albedo.image.width = tex.albedo.image.height = 1; // the graphics chip has it now; phones allow only so much canvas memory
     if (d.video) clips.push(new Clip(p, `${assetsBase}video/${d.video}.mp4`));
     if (calm) { if (!reducedMotion && book.pageVisible(d.page)) p.hov.x = .07; playing(); } // arrives late: it is laid down on the page
     arrived.get(d.id)?.r();
@@ -540,6 +540,8 @@ export async function createPolaroids({ scene, camera, renderer, book, layout = 
       if (id === hover) return; const o = byId.get(hover); hover = id; if (o) { o.hov.to = 0; o.tilt.to = 0; for (const q of o.above) q.rise.to = q.hov.to = 0; }
       const p = byId.get(id); if (p && !held && !reducedMotion) { p.hov.to = p.above.length ? .034 : .062; for (const q of p.above) { q.rise.to = .030; q.hov.to = .012; } } // lifting one lifts what lies on it
     },
+    /** A short lift, to show that a print can be picked up. */
+    nudge(id) { const p = byId.get(id); if (!p || held || hover === id || reducedMotion) return; p.hov.to = .1; p.tilt.to = .02; setTimeout(() => { if (hover !== id && held !== id) { p.hov.to = 0; p.tilt.to = 0; } }, 520); },
     // Pick up; calling it again on the held print turns it over.
     pickUp(id) {
       const p = byId.get(id); if (!p) return Promise.resolve(); if (held === id) return api.flip(); if (held) release(byId.get(held));

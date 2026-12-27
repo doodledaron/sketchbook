@@ -1,5 +1,5 @@
 @font-face { font-family: 'DM Sans'; src: url('../assets/fonts/DMSans-Variable.ttf') format('truetype'); font-weight: 100 1000; font-display: swap; }
-@font-face { font-family: 'Nanum Pen Script'; src: url('../assets/fonts/NanumPenScript.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Nanum Pen Script'; src: url('../assets/fonts/NanumPenScript-latin.woff2') format('woff2'); font-display: swap; }
 /* The full Chinese font is 2.3 MB, so browsers fetch it only if the text uses a character missing from the small file below it. Keep the two unicode-range lists from overlapping, or both files load. */
 @font-face { font-family: 'Zhi Mang Xing'; src: url('../assets/fonts/ZhiMangXing.woff2') format('woff2'); font-display: swap; unicode-range: U+3000-303F, U+4E00-4E0D, U+4E0F-4E8A, U+4E8C-4EB9, U+4EBB-4EE2, U+4EE4-53CB, U+53CD-6210, U+6212-6544, U+6546-751E, U+7520-753A, U+753C-7683, U+7685-7800, U+7802-7B13, U+7B15-91CC, U+91CE-9FFF, U+FF00-FFEF; }
 @font-face { font-family: 'Zhi Mang Xing'; src: url('../assets/fonts/ZhiMangXing-used.woff2') format('woff2'); font-display: swap; unicode-range: U+4E0E, U+4E8B, U+4EBA, U+4EE3, U+53CC, U+6211, U+6545, U+751F, U+753B, U+7684, U+7801, U+7B14, U+91CD; }
@@ -39,8 +39,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #nav svg { width: 34px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #nav button:disabled { opacity: .28; cursor: default; }
 @media (hover: hover) { #prev:not(:disabled):hover { transform: translateX(-4px); } #next:not(:disabled):hover { transform: translateX(4px); } }
-#hint { margin: 0; font: 400 27px/1 var(--hand); transform: rotate(-3deg); white-space: nowrap; transition: opacity .6s, visibility 0s .6s; }
+#hint { margin: 0; min-width: 5.2em; text-align: center; font: 400 27px/1 var(--hand); transform: rotate(-3deg); white-space: nowrap; transition: opacity .6s, visibility 0s .6s; }
 .has-flipped #hint { opacity: 0; visibility: hidden; }
+.ask-tap #hint { opacity: 1; visibility: visible; transition-delay: 0s; }
 .is-holding #nav { opacity: 0; visibility: hidden; }
 
 #holding { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 4px 22px; max-width: calc(100vw - 24px); padding: 4px 10px 4px 20px; background: var(--paper); color: var(--ink); animation: rise .35s ease-out; }

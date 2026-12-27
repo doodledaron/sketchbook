@@ -1,5 +1,6 @@
 // Materials, studio light environment and texture loading for the book.
 import * as THREE from 'three';
+import { getImage } from './load.js';
 import { GFX } from './quality.js';
 import { S_HOLE, PITCH, HOLE, WIRE } from './book-curve.js';
 
@@ -13,7 +14,7 @@ function solid(hex, srgb) {
 const FALLBACK = { 'paper-albedo': '#F7EFDF', 'kraft-albedo': '#B58A5C', 'desk-albedo': '#1D34D8', 'metal-rough': '#808080', 'paper-rough': '#ffffff' };
 const MAPS = ['paper-albedo', 'paper-normal', 'page-normal', 'kraft-albedo', 'kraft-normal', 'desk-albedo', 'desk-normal', 'metal-rough'], early = {};
 /** Starts the downloads before the book is ready to use them. */
-export const fetchMaps = base => { for (const n of MAPS) (early[base + n] ||= new THREE.ImageLoader().loadAsync(`${base}maps/${n}.webp`)).catch(() => {}); };
+export const fetchMaps = base => { for (const n of MAPS) (early[base + n] ||= getImage(`${base}maps/${n}.webp`).then(im => im || Promise.reject(new Error('missing ' + n)))).catch(() => {}); };
 export async function loadMaps(base, aniso) {
   const out = {}; fetchMaps(base);
   await Promise.all(MAPS.map(async n => {
