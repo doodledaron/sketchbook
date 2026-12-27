@@ -126,6 +126,8 @@ html:not(.is-plain) #mirror { position: absolute; left: -200vw; top: 0; width: 1
 .is-plain .p-flower .art { --out: calc(max(0px, 50vw - 660px) + clamp(20px, 5vw, 72px)); margin-left: calc(var(--out) * -1); width: calc(100% + var(--out) + 5%); max-width: none; -webkit-mask: linear-gradient(90deg, #000 88%, #0000 99%); mask: linear-gradient(90deg, #000 88%, #0000 99%); }
 .is-plain .p-about { align-self: center; }
 .is-plain .p-about p:not(.hand) { font-size: 1.25em; }
+.is-plain mark { color: inherit; background: #e4566a57; padding: 0 .12em; }
+.is-plain .sticker { width: max-content; padding: .35em .6em .45em; font: 900 1.7em/1 var(--sans, 'DM Sans'), sans-serif; letter-spacing: -.03em; color: #FFFBF2; background: var(--pink); border: .2em solid #FFFBF2; border-radius: .7em; transform: rotate(-6deg); box-shadow: 1px 3px 5px #2a1c2255; }
 .is-plain .venn { position: relative; }
 .is-plain .venn svg { display: block; width: 100%; height: auto; }
 .is-plain .venn circle { mix-blend-mode: multiply; } .is-plain .venn .a { fill: var(--pink); } .is-plain .venn .b { fill: var(--blue); } .is-plain .venn .c { fill: none; stroke: var(--blue); stroke-width: 2.5; }

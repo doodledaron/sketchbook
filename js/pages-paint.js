@@ -32,9 +32,9 @@ export const PAINT = {
     k.swash(x + .012, h[1].y + h[1].h + .012, .3, .008, { color: C.pink });
     const q = k.para(p.body, x, T ? .72 : .625, T ? .82 : .78, s, { lh: 1.42, weight: 500 });
     for (const m of k.find(q, 'actually feel.')) k.underline(m.x, m.y + m.size * .25, m.w, .0062, { color: C.pink });
-    const hy = T ? 1.29 : 1.06, hs = T ? .092 : .08;
-    k.hand(p.hand, T ? .11 : .17, hy, hs, { tilt: -3, color: C.pinkInk, step: .03 });
-    k.arrow(T ? [[.8, 1.345], [.86, 1.35], [.91, 1.31], [.935, 1.22]] : [[.785, 1.105], [.85, 1.105], [.9, 1.065], [.925, .98]], .006, { color: C.pink, headLen: .03 });
+    const hy = T ? 1.17 : 1.03, hs = T ? .086 : .054;
+    k.hand(p.hand, T ? .11 : .47, hy, hs, { tilt: -3, color: C.pinkInk, step: .03 });
+    k.arrow(T ? [[.76, 1.22], [.83, 1.225], [.89, 1.185], [.92, 1.095]] : [[.885, 1.065], [.915, 1.06], [.935, 1.02], [.94, .95]], .006, { color: C.pink, headLen: .03 });
   },
 
   venn(k, T) { // three riso plates: pink, blue, and a blue dot screen that thins out behind its label
@@ -65,7 +65,7 @@ export const PAINT = {
     const p = P.day, x = .07, [a, b] = p.stats;
     if (T) {
       k.head(p.title, x - .008, .205, .22);
-      k.para(glue(p.body), x, .3, .85, .0435, { lh: 1.36 });
+      k.highlight(k.para(glue(p.body), x, .3, .85, .0435, { lh: 1.36 }), p.marks);
       k.head(a.n, x - .014, .775, .325, { miss: .0055, track: -.065 });
       mark(k, k.para(glue(a.t), x, .85, .84, .048, { weight: 700, lh: 1.27, balance: true }), '22\u00a0seconds.');
       k.head(b.n, x - .008, 1.13, .225, { color: C.pink, track: -.065 });
@@ -73,7 +73,7 @@ export const PAINT = {
       k.para(p.note, x, 1.238, .84, .0445, { lh: 1.36 });
     } else {
       k.head(p.title, x - .008, .205, .225);
-      k.para(glue(p.body), x, .298, .83, .0365, { lh: 1.38 });
+      k.highlight(k.para(glue(p.body), x, .298, .83, .0365, { lh: 1.38 }), p.marks);
       k.head(a.n, x - .016, .7, .335, { miss: .0055, track: -.065 });
       mark(k, k.para(glue(a.t), x, .764, .8, .039, { weight: 700, lh: 1.28, balance: true }), '22\u00a0seconds.');
       k.head(b.n, x - .008, 1.035, .22, { color: C.pink, track: -.065 });

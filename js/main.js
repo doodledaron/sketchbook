@@ -4,6 +4,7 @@ import { fetchMaps } from './book-mat.js';
 import { TABS, PAGES, PHOTOS, LINKS, FACTS } from './content.js';
 import { createPages, mountFallback } from './pages.js';
 import { createCutout } from './cutout.js';
+import { createSticker } from './sticker.js';
 import { GFX } from './quality.js';
 import { loadStats } from './stats.js';
 import { createPad } from './pad.js';
@@ -32,7 +33,7 @@ async function start() {
   const pages = await createPages({ layout, assetsBase: BASE, pxWidth: tall ? GFX.page.tall : GFX.page.wide });
   const book = await createBook({ scene, renderer, layout, pageCount: PAGES.length, paintPage: pages.paintPage, paintCover: pages.paintCover, paintThumb: pages.paintThumb, tabs: TABS, assetsBase: BASE, reducedMotion });
   const pol = await createPolaroids({ scene, camera, renderer, book, layout, assetsBase: BASE, reducedMotion, first: 0 });
-  let face = { update: () => false };   // the magazine cutting, also later
+  let sticker = { update: () => false }, face = { update: () => false };   // the magazine cutting, also later
   let note = { open: false, update: () => false, raycast: () => false, setHover() {}, toggle() {} };   // the real one lies on the last page and arrives later
 
   // ---------- where we are ----------
@@ -215,15 +216,16 @@ async function start() {
   async function loadRest() {
     const n = createNote({ scene, book, layout, assetsBase: BASE, reducedMotion, calm });
     const cut = createCutout({ scene, renderer, book, layout, assetsBase: BASE, reducedMotion, calm }).then(x => { face = x; wake(); }, e => console.error('cutout', e));
-    await Promise.all([cut, pol.loadRest(calm), book.loadRest(calm), n.then(x => { note = x; noteIn(); wake(); }, e => console.error('note', e))]);
+    const stick = createSticker({ scene, renderer, book, layout, reducedMotion, calm }).then(x => { sticker = x; wake(); }, e => console.error('sticker', e));
+    await Promise.all([cut, stick, pol.loadRest(calm), book.loadRest(calm), n.then(x => { note = x; noteIn(); wake(); }, e => console.error('note', e))]);
     await calm(); await renderer.compileAsync(scene, camera); root.dataset.all = '1'; wake();
   }
   function tick(now) {
     requestAnimationFrame(tick); if (document.hidden) { prevT = now; return; }
     const ms = now - prevT, dt = Math.min(.05, ms / 1000), t = now / 1000; prevT = now;
-    const a = book.update(dt, t), b = pol.update(dt, t), c = note.update(dt, t), d = moveCamera(dt), f = face.update(dt);
-    const moves = book.flipping || !isOpen && root.classList.contains('is-ready') || pol.moving || c || d || f; if (moves) { if (now - lastMove < 100) pace(ms); lastMove = now; }
-    if (a || b || c || d || f) dirty = 2; sharpen(now - lastMove < 160); if (dirty > 0) { dirty--; renderer.render(scene, camera); drawn++; }
+    const a = book.update(dt, t), b = pol.update(dt, t), c = note.update(dt, t), d = moveCamera(dt), f = face.update(dt), l = sticker.update(dt);
+    const moves = book.flipping || !isOpen && root.classList.contains('is-ready') || pol.moving || c || d || f || l; if (moves) { if (now - lastMove < 100) pace(ms); lastMove = now; }
+    if (a || b || c || d || f || l) dirty = 2; sharpen(now - lastMove < 160); if (dirty > 0) { dirty--; renderer.render(scene, camera); drawn++; }
   }
   frame(); requestAnimationFrame(tick);
   window.sketchbook = { book, pol, get note() { return note; }, pages, gfx: GFX, get movingAt() { return movingAt; }, get sharpness() { return sharpness; }, go, next, prev, pick, put, camera, renderer, scene, get side() { return side; }, get drawn() { return drawn; } };

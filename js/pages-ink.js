@@ -121,6 +121,21 @@ export class Ink {
     }
     return [];
   }
+  // Highlighter over printed words: flat chisel tip, a little uneven, darker where the pen stops.
+  highlight(p, phrases, color = C.pink) {
+    const g = this.g, bare = t => t.replace(/[.,]+$/, ''), ws = p.words.flatMap(w => { let x = w.x; return w.t.split('\u00a0').map((t, i, a) => { const part = a.length > 1 ? w.w * t.length / w.t.length : w.w, r = { t, x, y: w.y, w: part, size: w.size }; x += part + (a.length > 1 ? w.w / w.t.length : 0); return r; }); });
+    for (const ph of phrases) {
+      const q = ph.split(' '), i = ws.findIndex((_, i) => q.every((w, j) => ws[i + j] && bare(ws[i + j].t) === w)); if (i < 0) { console.warn('no words to highlight:', ph); continue; }
+      const L = []; for (const w of ws.slice(i, i + q.length)) { const l = L[L.length - 1], ww = w.w * (bare(w.t).length + .001) / w.t.length + (bare(w.t) !== w.t ? w.size * .12 : 0); if (l && l.y === w.y) l.w = w.x + ww - l.x; else L.push({ x: w.x, y: w.y, w: ww, size: w.size }); }
+      for (const l of L) {
+        const s = l.size, a = l.x - s * .12, b = l.x + l.w + s * .08, t = l.y - s * .80, u = l.y + s * .26, j = () => this.jit(s * .05), sl = s * .09;
+        g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = color; g.globalAlpha = .34;
+        g.beginPath(); g.moveTo(a + sl + j(), t + j()); g.quadraticCurveTo((a + b) / 2, t + j() - s * .03, b + sl + j(), t + j() - s * .03); g.lineTo(b - sl * .3 + j(), u + j()); g.quadraticCurveTo((a + b) / 2, u + j(), a + j(), u + j() + s * .02); g.closePath(); g.fill();
+        g.globalAlpha = .13; for (const [x, w] of [[a + sl * .4, s * .16], [b - s * .16, s * .18]]) { g.beginPath(); g.moveTo(x + sl * .5, t + s * .03); g.lineTo(x + w + sl * .5, t + s * .02); g.lineTo(x + w - sl * .3, u - s * .02); g.lineTo(x - sl * .3, u); g.closePath(); g.fill(); }
+        g.restore();
+      }
+    }
+  }
   handLines(text, size, width) { const L = ['']; for (const w of text.split(' ')) { const c = L[L.length - 1]; if (c && this.measure(c + ' ' + w, 400, size, 0, F.hand) > width) L.push(w); else L[L.length - 1] = c ? c + ' ' + w : w; } return L; }
   // Handwriting: slight tilt, each letter a hair off the baseline.
   hand(lines, x, y, size, { lead = .98, tilt = -2, color = C.blue, wob = 1, step = 0 } = {}) {

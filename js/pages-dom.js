@@ -1,6 +1,6 @@
 // The real, readable document behind the 3D book: always in the page for keyboards, screen readers and search,
 // and the whole site when WebGL is missing. Built from content.js, so words live in one place.
-import { PAGES, PHOTOS, FACTS, AWARDS, TABS, LINKS } from './content.js';
+import { PAGES, PHOTOS, FACTS, AWARDS, TABS, LINKS, STICKER } from './content.js';
 import { glue } from './pages-paint.js';
 
 const P = Object.fromEntries(PAGES.map(p => [p.id, p]));
@@ -19,9 +19,9 @@ function html() {
   const spreads = [
     page('flower', art(P.flower.art, P.flower.alt)) +
     page('hello', `<h1>${lines(P.hello.title)}</h1><p class="sub">${lines(P.hello.sub)}</p>${P.hello.hand.map(h => `<p class="hand">${esc(h)}</p>`).join('')}<p class="hand pink">${esc(P.hello.foot)}</p>${photos('hello')}`),
-    page('about', `<h2>${lines(P.about.title)}</h2><p>${esc(P.about.body)}</p><p class="hand pink">${P.about.hand.map(esc).join(' ')}</p>`) +
+    page('about', `<h2>${lines(P.about.title)}</h2><p>${esc(P.about.body)}</p><p class="hand pink">${P.about.hand.map(esc).join(' ')}</p><p class="sticker">${STICKER.text.map(esc).join('<br>')}</p>`) +
     page('venn', `<div class="venn" role="img" aria-label="${esc(V.alt)}"><svg viewBox="0 0 300 290" aria-hidden="true">${ring('a', 150, 95)}${ring('b', 95, 190)}${ring('c', 205, 190)}${word('l', 150, 45, V.top)}${word('l', 55, 215, V.left)}${word('d', 244, 215, V.right)}</svg><img data-src="assets/face/face-albedo.webp" alt=""></div>`),
-    page('day', `<h2>${lines(P.day.title)}</h2><p>${esc(P.day.body)}</p>${stat(P.day.stats[0], 'big')}${stat(P.day.stats[1], 'pink')}<p>${esc(P.day.note)}</p>`) +
+    page('day', `<h2>${lines(P.day.title)}</h2><p>${P.day.marks.reduce((t, m) => t.replace(m, `<mark>${m}</mark>`), esc(P.day.body))}</p>${stat(P.day.stats[0], 'big')}${stat(P.day.stats[1], 'pink')}<p>${esc(P.day.note)}</p>`) +
     page('legal', `<h2>${lines(P.legal.title)}</h2>${P.legal.items.map(i => `<div class="item"><h3>${esc(i.h)}</h3><p class="meta">${esc(i.m)}</p><p>${esc(i.t)}</p></div>`).join('')}<details class="awards"><summary>${esc(AWARDS.title)}</summary>${awardList()}</details>${photos('legal')}`),
     page('door', `<h2>${lines(P.door.title)}</h2>${P.door.hand.map(h => `<p class="hand">${esc(h)}</p>`).join('')}<div class="prints">${photos('door')}</div>`) +
     page('play', P.play.items.map((i, n) => `<div class="item"><h2>${lines(i.h)}</h2><p>${esc(i.t)}</p>${i.link ? `<p class="hand">${ext(LINKS[i.link], `${esc(i.cta)}<span class="sr">: ${flat(i.h)}</span>`)}</p>` : ''}</div>${photos('play').split(/(?=<figure)/)[n] || ''}`).join('')),
