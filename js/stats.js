@@ -1,8 +1,10 @@
 // Follower and view counts live in data/stats.json, so they can change without touching the site's code.
 // If the file is missing, slow or odd, the numbers written in content.js stay.
 import { PAGES } from './content.js';
-const short = n => n < 1e4 ? n.toLocaleString('en') : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0).replace(/\.0$/, '') + 'K' : (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+// Rounded down, the way Instagram shows it: 25,582 is 25.5K.
+const cut = (n, d) => (Math.floor(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.0$/, '');
+const short = n => n < 1e4 ? n.toLocaleString('en') : n < 1e6 ? cut(n / 1e3, n < 1e5 ? 1 : 0) + 'K' : cut(n / 1e6, 1) + 'M';
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
 function period(a, b) {
   const A = new Date(a + 'T00:00Z'), B = new Date(b + 'T00:00Z'), days = Math.round((B - A) / 864e5) + 1; if (!(days > 0)) return null;
   const f = (d, o) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }), Y = { day: 'numeric', month: 'long', year: 'numeric' }, same = a.slice(0, 7) === b.slice(0, 7), year = a.slice(0, 4) === b.slice(0, 4);
