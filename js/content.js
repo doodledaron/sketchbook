@@ -34,7 +34,7 @@ export const PAGES = [
    {h:'Penang\nDrift',t:'A 3D driving game set in Penang. JavaScript and Three.js.',link:'drift',cta:'Play it'},
    {h:'laidoodle\ngallery',t:'A 3D room for jam guests to walk around and doodle in. Three.js, Blender and Google Apps Script.'}] },
  { id:'jams', title:'laidoodle,\nmy doodling club' },
- { id:'numbers', stats:[{n:'6',t:'jams hosted, September to December 2026'},{n:'50',t:'attendances across the first five'}], link:'laidoodle', cta:'laidoodle.my', faces:['mohawk','curly','shaggy','horns','mane','crown'], alt:'Six odd faces drawn in pen by Daron, printed in blue and pink' },
+ { id:'numbers', stats:[{n:'6',t:'jams hosted, September to December 2026'},{n:'47',t:'doodlers, and 11 came back for more'}], link:'laidoodle', cta:'laidoodle.my', faces:['mohawk','curly','shaggy','horns','mane','crown'], alt:'Six odd faces drawn in pen by Daron, printed in blue and pink' },
  // The live numbers come from data/stats.json (see stats.js); these are the fallback, as of 27 Dec 2026: followers from the Instagram profile, views from Metricool (sum of the daily account views, 16 to 25 Dec).
  { id:'content', title:'Corporate life,\ncreative side quests', stats:[{n:'25.5K',t:'followers on Instagram'},{n:'932K',t:'views in twelve days, 16 to 27 December 2026'}], make:'What I create', motto:['show,','don’t tell.'], themes:[{h:'creativity',ids:['doodle','where']}], link:'instagram', cta:'@doodledaron' },
  { id:'posts', themes:[{h:'raw stories',ids:['y2026','yap']},{h:'podcast: a spoonful of doodle',ids:['pod1','pod3','pod4']},{h:'self improvement',ids:['there','rinjani']}] },
