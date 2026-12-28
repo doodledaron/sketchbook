@@ -40,7 +40,7 @@ export const PAGES = [
  { id:'posts', themes:[{h:'raw stories',ids:['y2026','yap']},{h:'podcast: a spoonful of doodle',ids:['pod1','pod3','pod4']},{h:'self improvement',ids:['there','rinjani']}] },
  { id:'eyes', art:'eyebig_blue', alt:'Daron’s drawing of a big eye',
    title:'Let’s make\nsomething', intro:'I can help with:',
-   offers:[{h:'Projection and live visuals',t:'For rooms, stages and events.'},{h:'Content creation',t:'For brands: sponsored reels, UGC and collabs.'},{h:'Interactive 3D websites',t:'Games and galleries people can play with.'},{h:'AI automation workflow development',t:'Automate your business processes.'},{h:'Doodle jams and talks',t:'For teams, schools and communities.'}] },
+   offers:[{h:'Projection and live visuals',t:'For rooms, stages and events.'},{h:'Content creation',t:'For brands: sponsored reels, UGC and collabs.'},{h:'Interactive 3D websites',t:'Games and galleries people can play with.'},{h:'AI automation workflow development',t:'Automate your business processes.'},{h:'Event hosting',t:'Doodle jams, social and community events.'}] },
  { id:'facts', title:'Say hi', links:[{t:'@doodledaron',n:'Instagram, main',link:'instagram'},{t:'@daron.visuals',n:'Instagram, visuals',link:'visuals'},{t:'@laidoodle_',n:'Instagram, doodle community',link:'community'},{t:'Daron Tang',n:'LinkedIn',link:'linkedin'},{t:'doodledaron',n:'GitHub',link:'github'}], sign:'stay_blue', signAlt:'Handwritten: Stay true to yourself' },
 ];
 // The memo pad that pops up from "click for more" on the Tech page (pad.js).
