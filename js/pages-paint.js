@@ -87,12 +87,13 @@ export const PAINT = {
   },
 
   legal(k, T, art, hot) {
-    const p = P.legal, x = .11, [a, b] = p.items;
+    const p = P.legal, x = .11, [a, b] = p.items; // b: the hackathon, beside its photo
     const item = (it, y, w, S) => {
       k.brush([[x - .003, y - S.h * 1.12], [x + .1, y - S.h * 1.12 - .003], [x + S.rule, y - S.h * 1.12 + .001]], .0055);
       const h = k.para(it.h, x, y, w, S.h, { weight: 900, color: C.blue, track: -.032, lh: 1.02 });
-      const q = k.para(glue(it.m), x, h.bottom + S.m * 1.5, w, S.m, { weight: 700, lh: 1.25, color: C.pinkInk });
-      return k.para(it.t, x, q.bottom + S.b * 1.55, w, S.b, { lh: S.lh });
+      const q = k.para(glue(it.m), x, h.bottom + S.m * 1.5, S.mw || w, S.m, { weight: 700, lh: 1.25, color: C.pinkInk });
+      const bw = S.bw || w, t = k.para(it.t, x, q.bottom + S.b * 1.55, bw, S.b, { lh: S.lh }); // bw: narrower text beside the photo
+      return it.n ? k.para(it.n, x, t.bottom + S.b * 1.5, S.nw || bw, S.b, { lh: S.lh, weight: 700 }) : t;
     };
     const h = k.head(p.title, x - .006, T ? .16 : .185, T ? .16 : .182, { lead: .96 });
     k.swash(x + (T ? .27 : .32), h[1].y + h[1].h + .012, .18, .0075, { color: C.pink });
@@ -100,16 +101,17 @@ export const PAINT = {
     k.link(p.more.t, '#awards', `${p.more.t}: awards and certificates`, T ? .615 : .655, T ? .312 : .34, T ? .068 : .055, { hot: hot === 0, tilt: -3 });
     if (T) {
       item(a, .47, .84, { h: .062, m: .0385, b: .043, lh: 1.32, rule: .82 });
-      item(b, .845, .84, { h: .062, m: .0385, b: .043, lh: 1.32, rule: .82 });
+      item(b, .815, .84, { h: .062, m: .0385, b: .043, lh: 1.3, rule: .82, mw: .76, nw: .42 });
     } else {
-      item(a, .535, .8, { h: .06, m: .031, b: .034, lh: 1.38, rule: .82 });
-      item(b, .868, .36, { h: .06, m: .031, b: .034, lh: 1.38, rule: .34 });
+      item(a, .515, .8, { h: .06, m: .031, b: .034, lh: 1.36, rule: .82 });
+      item(b, .77, .82, { h: .06, m: .031, b: .0325, lh: 1.33, rule: .82, mw: .64, bw: .45 });
     }
   },
 
   door(k, T) {
     const p = P.door, x = .07, s = T ? .07 : .06;
-    k.head(p.title, x - .006, T ? .13 : .14, T ? .14 : .146, { lead: .84 });
+    k.head(p.title, x - .008, T ? .163 : .17, T ? .185 : .19);
+    k.hand([p.sub], x + .03, T ? .272 : .262, T ? .075 : .062, { tilt: -2.5, color: C.pinkInk });
     k.hand(k.handLines(p.hand[0], s, T ? .4 : .9), x + .008, T ? 1.31 : 1.17, s, { tilt: -2.5, lead: .95 });
   },
 
@@ -167,7 +169,7 @@ export const PAINT = {
 
   jams(k, T, art) {
     k.head(P.jams.title, .063, T ? .125 : .133, T ? .112 : .113, { lead: .92 });
-    k.art(art.eyepen_blue, T ? .7 : .715, T ? 1.27 : .955, .2, { rot: -8, cut: [0, 0, .36, .17] });
+    k.art(art.eyepen_blue, .64, .0, .125, { rot: -8, cut: [0, 0, .36, .17] });
   },
 
   numbers(k, T, art, hot) { // the two counts on top, Daron's drawn faces as the crowd below
